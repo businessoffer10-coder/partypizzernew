@@ -1422,20 +1422,12 @@ async function sendWhatsApp(e){
     if(c.isParty){
       msg+=`*${c.name}*\n`;
       msg+=`   📐 Größe: 60 × 40 cm\n`;
-      msg+=`   🔢 Einteilung: ${c.slices.length} Teil${c.slices.length>1?'e':''}\n`;
       c.slices.forEach(s=>{
         msg+=`   ▶ ${s.label}: *${s.name}*\n`;
-        if(s.desc) msg+=`      📋 Belag: ${s.desc}\n`;
         if(s.extras&&s.extras.length) msg+=`      ➕ Extras: ${s.extras.join(', ')}\n`;
         if(s.removed&&s.removed.length) msg+=`      ❌ Ohne: ${s.removed.join(', ')}\n`;
         if(s.note) msg+=`      📝 "${s.note}"\n`;
       });
-      // Price breakdown
-      if(c.priceBreakdown){
-        msg+=`   💶 Familien-Pizza: €${c.priceBreakdown.maxFamilie.toFixed(2)} + €${PARTY_SURCHARGE.toFixed(2)} Aufschlag`;
-        if(c.priceBreakdown.extras>0) msg+=` + €${c.priceBreakdown.extras.toFixed(2)} Extras`;
-        msg+=`\n`;
-      }
       msg+=`   x${c.qty}  →  €${line.toFixed(2)}\n`;
     } else {
       msg+=`*${c.name}*`;
