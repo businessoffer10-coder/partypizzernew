@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;">
+<title>Efem Pizzeria & Grill – Online Bestellen</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ══════════ THEME SYSTEM ══════════ */
+:root {
+  --red: #e8001d;
+  --red-dark: #b8001a;
+  --green: #25D366;
+  --accent: #ff6b00;
+}
+
+/* 🌑 Dark (default) */
+body {
+  --dark:   #080808;
+  --dark2:  #111111;
+  --dark3:  #1c1c1c;
+  --card:   #161616;
+  --border: #2c2c2c;
+  --border2:#3a3a3a;
+  --text:   #f4f4f4;
+  --text2:  #cccccc;
+  --muted:  #808080;
+  --hero-grad: linear-gradient(135deg,#111111 0%,#1a0006 100%);
+  --hero-glow: rgba(232,0,29,.18);
+}
+/* 🌿 Warm Beige */
+body.theme-warm {
+  --dark:   #faf7f2;
+  --dark2:  #f2ece0;
+  --dark3:  #e8e0d0;
+  --card:   #ffffff;
+  --border: #d8cfc0;
+  --border2:#b8a888;
+  --text:   #1a1008;
+  --text2:  #5a4a2a;
+  --muted:  #9a8a6a;
+  --hero-grad: linear-gradient(135deg,#f2ece0 0%,#e8d8c0 100%);
+  --hero-glow: rgba(200,0,26,.10);
+}
+/* 🔵 Cool Gray */
+body.theme-cool {
+  --dark:   #f0f4f8;
+  --dark2:  #e4eaf2;
+  --dark3:  #d8e2ee;
+  --card:   #ffffff;
+  --border: #c8d4e4;
+  --border2:#9ab0cc;
+  --text:   #0f1f35;
+  --text2:  #3a5070;
+  --muted:  #7a90a8;
+  --hero-grad: linear-gradient(135deg,#e4eaf2 0%,#d0dcea 100%);
+  --hero-glow: rgba(200,0,26,.08);
+}
+/* 🍊 Soft Cream */
+body.theme-soft {
+  --dark:   #f8f4f0;
+  --dark2:  #f0e8e0;
+  --dark3:  #e8ddd4;
+  --card:   #ffffff;
+  --border: #d8ccc0;
+  --border2:#c0a890;
+  --text:   #2a1f14;
+  --text2:  #6a5040;
+  --muted:  #a09080;
+  --hero-grad: linear-gradient(135deg,#f0e8e0 0%,#e8d8c8 100%);
+  --hero-glow: rgba(200,0,26,.10);
+}
+
+/* transition when switching */
+body, body * { transition: background-color .25s, border-color .25s, color .15s; }
+
+/* ══════════ THEME TOGGLE BTN ══════════ */
+.theme-btn { background:var(--card); border:1.5px solid var(--border2); color:var(--text2); width:38px; height:38px; border-radius:9px; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:border-color .2s,background .2s; flex-shrink:0; position:relative; }
+.theme-btn:hover { border-color:var(--red); }
+
+/* Theme picker popover */
+.theme-picker { position:absolute; top:calc(100% + 8px); right:0; background:var(--dark2); border:1.5px solid var(--border2); border-radius:12px; padding:8px; display:flex; gap:6px; z-index:500; box-shadow:0 8px 24px rgba(0,0,0,.4); opacity:0; pointer-events:none; transform:translateY(-6px); transition:opacity .2s,transform .2s; }
+.theme-picker.open { opacity:1; pointer-events:all; transform:translateY(0); }
+.theme-dot { width:32px; height:32px; border-radius:8px; border:2.5px solid transparent; cursor:pointer; transition:transform .15s,border-color .15s; display:flex; align-items:center; justify-content:center; font-size:14px; }
+.theme-dot:hover { transform:scale(1.15); }
+.theme-dot.active { border-color:var(--red); }
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:var(--dark); color:var(--text); font-family:'Nunito',sans-serif; font-size:15px; line-height:1.5; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+
+/* HEADER */
+.header { background:var(--dark2); border-bottom:3px solid var(--red); padding:14px 24px; position:sticky; position:-webkit-sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.logo-block { display:flex; align-items:center; gap:12px; }
+.header-logo { height:46px; width:auto; object-fit:contain; }
+.logo-circle { width:46px; height:46px; border:2.5px solid var(--text); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:15px; letter-spacing:1px; flex-shrink:0; line-height:1.1; text-align:center; padding-top:2px; }
+.logo-text { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:3px; line-height:1; }
+.logo-sub { font-size:10px; font-weight:800; color:var(--muted); letter-spacing:3px; text-transform:uppercase; margin-top:2px; }
+.cart-btn { background:var(--red); color:white; border:none; padding:10px 20px; border-radius:8px; font-family:'Nunito',sans-serif; font-size:15px; font-weight:900; letter-spacing:0.3px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:background .2s,transform .1s; flex-shrink:0; }
+.cart-btn:hover { background:var(--red-dark); transform:scale(1.02); }
+.cart-count { background:white; color:var(--red); border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; transition:transform .2s; }
+.cart-count.bump { transform:scale(1.5); }
+
+/* HERO */
+.hero { background:var(--hero-grad); padding:30px 24px; text-align:center; border-bottom:1px solid var(--border); position:relative; overflow:hidden; }
+.hero::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 65% 50%,var(--hero-glow) 0%,transparent 68%); }
+.hero h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(36px,7vw,60px); letter-spacing:5px; position:relative; line-height:1; }
+.hero h1 span { color:var(--red); }
+.hero p { color:var(--muted); font-size:14px; font-weight:700; margin-top:8px; position:relative; }
+.pide-badge { display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:white; padding:7px 18px; border-radius:22px; font-size:13px; font-weight:900; margin-top:12px; position:relative; }
+
+/* CAT NAV */
+.cat-nav { background:var(--dark2); padding:10px 20px; display:flex; flex-wrap:wrap; gap:6px; border-bottom:1px solid var(--border); scrollbar-width:none; position:sticky; position:-webkit-sticky; top:78px; z-index:90; transition:transform .3s ease, opacity .3s ease; }
+.cat-nav.nav-hidden { transform:translateY(-110%); opacity:0; pointer-events:none; }
+.cat-nav::-webkit-scrollbar { display:none; }
+.cat-tab { padding:6px 14px; font-family:'Nunito',sans-serif; font-size:12px; font-weight:800; letter-spacing:0.3px; text-transform:uppercase; color:var(--muted); cursor:pointer; border:1.5px solid var(--border); background:var(--dark3); border-radius:20px; white-space:nowrap; transition:all .2s; }
+.cat-tab:hover { color:var(--text2); border-color:var(--border2); background:var(--card); }
+.cat-tab.active { color:white; background:var(--red); border-color:var(--red); }
+
+/* MAIN */
+.main { max-width:1200px; margin:0 auto; padding:24px 20px; }
+
+/* SECTION */
+.section { margin-bottom:44px; }
+.section-title { font-family:'Bebas Neue',sans-serif; font-size:36px; letter-spacing:3px; margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border2); display:flex; align-items:center; gap:10px; color:var(--text); }
+.section-title span { color:var(--red); }
+
+/* GRID */
+.items-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; }
+
+/* ITEM CARD */
+.item-card { background:var(--card); border:1.5px solid var(--border); border-radius:10px; overflow:hidden; transition:border-color .2s,transform .15s,box-shadow .2s; position:relative; }
+.item-card:hover { border-color:var(--border2); transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,.4); }
+.item-card.in-cart { border-color:var(--red); box-shadow:0 0 0 1px rgba(232,0,29,.25); }
+.item-card:hover .new-badge { display:inline-block; background:var(--accent); color:#000; font-size:9px; font-weight:900; padding:2px 7px; border-radius:4px; letter-spacing:1px; margin-bottom:4px; margin-right:4px; }
+.spicy-icon { display:inline-block; font-size:13px; vertical-align:middle; margin-bottom:4px; }
+.item-body { padding:11px 12px; }
+.item-badges { margin-bottom:2px; min-height:0; }
+.item-num { font-size:10px; font-weight:900; color:var(--red); letter-spacing:1.5px; margin-bottom:3px; text-transform:uppercase; }
+.item-name { font-size:15px; font-weight:900; line-height:1.2; margin-bottom:4px; color:var(--text); }
+.item-desc { font-size:11px; font-weight:600; color:var(--text2); line-height:1.5; margin-bottom:10px; }
+
+/* SIZE */
+.size-row { display:flex; gap:5px; margin-bottom:10px; flex-wrap:wrap; }
+.size-btn { flex:1; min-width:52px; padding:5px 4px; border:1.5px solid var(--border); background:var(--dark3); color:var(--muted); border-radius:7px; cursor:pointer; transition:all .15s; text-align:center; font-family:'Nunito',sans-serif; }
+.size-btn:hover { border-color:var(--border2); color:var(--text2); }
+.size-btn.selected { border-color:var(--red); background:rgba(232,0,29,.12); color:var(--red); }
+.size-btn .s-label { display:block; font-size:9px; font-weight:800; letter-spacing:0.5px; opacity:.85; }
+.size-btn .s-price { display:block; font-size:13px; font-weight:900; }
+
+/* SINGLE PRICE */
+.single-price-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.price-tag { font-size:18px; font-weight:900; color:var(--text); }
+
+/* CARD BUTTONS */
+.card-btns { display:flex; gap:6px; }
+.add-btn { flex:1; background:var(--red); color:white; border:none; padding:8px 6px; border-radius:7px; font-family:'Nunito',sans-serif; font-size:12px; font-weight:900; cursor:pointer; transition:background .15s,transform .1s; display:flex; align-items:center; justify-content:center; gap:4px; }
+.add-btn:hover { background:var(--red-dark); transform:scale(1.01); }
+.add-btn.added { background:#1a5c2a; }
+.add-btn.added:hover { background:#145022; }
+.customize-btn { background:var(--dark3); color:var(--text2); border:1.5px solid var(--border2); padding:8px 10px; border-radius:7px; font-family:'Nunito',sans-serif; font-size:12px; font-weight:900; cursor:pointer; transition:all .15s; white-space:nowrap; display:flex; align-items:center; gap:3px; }
+.customize-btn:hover { border-color:var(--red); color:var(--red); }
+
+/* MODAL */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:300; opacity:0; pointer-events:none; transition:opacity .25s; display:flex; align-items:center; justify-content:center; padding:16px; }
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal { background:var(--dark2); border:1.5px solid var(--border2); border-radius:16px; width:100%; max-width:520px; max-height:90vh; display:flex; flex-direction:column; transform:scale(.94) translateY(16px); transition:transform .25s cubic-bezier(.4,0,.2,1); overflow:hidden; }
+.modal-overlay.open .modal { transform:scale(1) translateY(0); }
+.modal-header { padding:20px 22px 16px; border-bottom:1px solid var(--border); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; background:var(--dark3); }
+.modal-title-group { flex:1; }
+.modal-item-num { font-size:11px; font-weight:900; color:var(--red); letter-spacing:2px; margin-bottom:4px; text-transform:uppercase; }
+.modal-item-name { font-size:22px; font-weight:900; line-height:1.2; color:var(--text); }
+.modal-item-price { font-size:14px; font-weight:700; color:var(--muted); margin-top:5px; }
+.modal-close { background:var(--border); border:none; color:var(--text); width:36px; height:36px; border-radius:50%; font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .15s; flex-shrink:0; }
+.modal-close:hover { background:var(--red); }
+.modal-body { flex:1; overflow-y:auto; padding:20px 22px; }
+.modal-body::-webkit-scrollbar { width:4px; }
+.modal-body::-webkit-scrollbar-thumb { background:var(--red); border-radius:2px; }
+
+.modal-section-label { font-size:11px; font-weight:900; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; margin-top:4px; }
+.extras-cat-label { font-size:12px; font-weight:800; color:var(--accent); margin:10px 0 5px; padding:3px 8px; background:rgba(232,0,29,.10); border-radius:6px; display:inline-block; }
+
+/* modal sizes */
+.modal-size-row { display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap; }
+.modal-size-btn { flex:1; min-width:70px; padding:10px 6px; border:1.5px solid var(--border); background:var(--dark3); color:var(--muted); border-radius:10px; cursor:pointer; transition:all .15s; text-align:center; font-family:'Nunito',sans-serif; }
+.modal-size-btn:hover { border-color:var(--border2); color:var(--text2); }
+.modal-size-btn.selected { border-color:var(--red); background:rgba(232,0,29,.12); color:var(--red); }
+.modal-size-btn .ms-label { display:block; font-size:11px; font-weight:800; letter-spacing:0.5px; opacity:.85; }
+.modal-size-btn .ms-price { display:block; font-size:17px; font-weight:900; margin-top:3px; }
+
+/* remove chips */
+.remove-grid { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:22px; }
+.remove-chip { padding:7px 14px; background:var(--dark3); border:1.5px solid var(--border); border-radius:22px; cursor:pointer; font-size:13px; font-weight:700; color:var(--muted); transition:all .15s; user-select:none; }
+.remove-chip:hover { border-color:var(--border2); color:var(--text2); }
+.remove-chip.removed { background:rgba(232,0,29,.1); border-color:var(--red); color:var(--red); text-decoration:line-through; }
+
+/* extras */
+.extras-grid { display:flex; flex-direction:column; gap:7px; margin-bottom:22px; }
+.extra-row { display:flex; align-items:center; gap:10px; padding:11px 14px; background:var(--dark3); border:1.5px solid var(--border); border-radius:10px; cursor:pointer; transition:border-color .15s; }
+.extra-row:hover { border-color:var(--border2); }
+.extra-row.selected { border-color:var(--green); background:rgba(37,211,102,.07); }
+.extra-check { width:22px; height:22px; border:2px solid var(--border2); border-radius:6px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; transition:all .15s; }
+.extra-row.selected .extra-check { background:var(--green); border-color:var(--green); color:white; }
+.extra-label { flex:1; font-size:14px; font-weight:800; color:var(--text2); }
+.extra-row.selected .extra-label { color:var(--text); }
+.extra-price { font-size:13px; font-weight:900; color:var(--muted); }
+.extra-row.selected .extra-price { color:var(--green); }
+
+/* FREE SAUCE */
+.free-sauce-section { background:rgba(34,197,94,.07); border:1.5px solid rgba(34,197,94,.25); border-radius:12px; padding:14px; margin-bottom:20px; }
+.free-sauce-label { font-size:11px; font-weight:900; color:#4ade80; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.free-sauce-badge { background:rgba(34,197,94,.2); color:#4ade80; font-size:10px; padding:2px 8px; border-radius:20px; font-weight:900; letter-spacing:1px; }
+.free-sauce-grid { display:flex; flex-wrap:wrap; gap:7px; }
+.free-sauce-btn { padding:8px 14px; border-radius:22px; border:1.5px solid var(--border2); background:var(--dark3); color:var(--text2); font-family:'Nunito',sans-serif; font-size:12px; font-weight:800; cursor:pointer; transition:all .15s; }
+.free-sauce-btn:hover { border-color:#4ade80; color:#4ade80; }
+.free-sauce-btn.selected { border-color:#4ade80; background:rgba(34,197,94,.15); color:#4ade80; }
+.free-sauce-btn.selected::before { content:'✓ '; }
+.item-note-wrap { margin-bottom:6px; }
+.item-note-wrap label { font-size:11px; font-weight:900; color:var(--muted); letter-spacing:2px; text-transform:uppercase; display:block; margin-bottom:8px; }
+.item-note-wrap textarea { width:100%; background:var(--dark3); border:1.5px solid var(--border); color:var(--text); border-radius:10px; padding:11px 14px; font-size:14px; font-weight:600; resize:none; font-family:'Nunito',sans-serif; transition:border-color .15s; line-height:1.5; }
+.item-note-wrap textarea:focus { outline:none; border-color:var(--red); }
+
+.modal-footer { padding:16px 22px; border-top:1px solid var(--border); background:var(--dark3); display:flex; gap:12px; align-items:center; }
+.modal-total { flex:1; }
+.modal-total small { display:block; font-size:11px; font-weight:900; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:3px; }
+.modal-total-price { font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:1px; color:var(--text); }
+.modal-add-btn { background:var(--red); color:white; border:none; padding:13px 26px; border-radius:10px; font-family:'Nunito',sans-serif; font-size:16px; font-weight:900; cursor:pointer; transition:background .15s,transform .1s; white-space:nowrap; }
+.modal-add-btn:hover { background:var(--red-dark); transform:scale(1.02); }
+
+/* CART PANEL */
+.cart-overlay { position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; opacity:0; pointer-events:none; transition:opacity .25s; }
+.cart-overlay.open { opacity:1; pointer-events:all; }
+.cart-panel { position:fixed; right:-440px; top:0; bottom:0; width:min(440px,100vw); background:var(--dark2); border-left:2px solid var(--red); z-index:201; display:flex; flex-direction:column; transition:right .3s cubic-bezier(.4,0,.2,1); overflow:hidden; }
+.cart-panel.open { right:0; }
+.cart-header { flex-shrink:0; padding:20px 20px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:var(--dark3); }
+.cart-header h2 { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:2px; }
+.close-btn { background:var(--border); border:none; color:var(--text); width:36px; height:36px; border-radius:50%; font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .15s; }
+.close-btn:hover { background:var(--red); }
+
+/* SCROLL BODY */
+.cart-scroll-body { flex:1; overflow-y:auto; display:flex; flex-direction:column; min-height:0; }
+.cart-scroll-body::-webkit-scrollbar { width:4px; }
+.cart-scroll-body::-webkit-scrollbar-thumb { background:var(--red); border-radius:2px; }
+.cart-items { padding:14px; }
+.cart-empty { text-align:center; padding:56px 20px; color:var(--muted); }
+.cart-empty .icon { font-size:50px; margin-bottom:12px; }
+.cart-empty p { font-size:15px; font-weight:700; }
+
+/* COLLAPSIBLE OPTIONS */
+.cart-options-wrap { border-top:1px solid var(--border); flex-shrink:0; }
+.cart-options-toggle { width:100%; background:var(--dark3); border:none; border-bottom:1px solid var(--border); color:var(--text2); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; font-family:'Nunito',sans-serif; font-size:13px; font-weight:900; letter-spacing:1px; text-transform:uppercase; cursor:pointer; transition:background .15s; }
+.cart-options-toggle:hover { background:var(--card); }
+.toggle-arrow { font-size:11px; transition:transform .25s; color:var(--muted); }
+.toggle-arrow.closed { transform:rotate(180deg); }
+.cart-options-body { overflow:hidden; transition:max-height .3s ease, opacity .3s ease; max-height:500px; opacity:1; }
+.cart-options-body.collapsed { max-height:0; opacity:0; }
+
+/* FIXED FOOTER */
+.cart-footer { flex-shrink:0; padding:14px 16px; border-top:2px solid var(--border); background:var(--dark3); }
+
+/* CART ITEM */
+.cart-item { background:var(--card); border:1.5px solid var(--border); border-radius:10px; padding:13px 14px; margin-bottom:10px; }
+.cart-item-top { display:flex; align-items:flex-start; gap:10px; }
+.cart-item-info { flex:1; }
+.cart-item-name { font-size:16px; font-weight:900; margin-bottom:4px; color:var(--text); }
+.cart-item-meta { font-size:12px; font-weight:700; color:var(--muted); line-height:1.7; }
+.cart-item-meta .m-size { color:var(--text2); }
+.cart-item-meta .m-extras { color:#5db87a; }
+.cart-item-meta .m-removed { color:#d06060; }
+.cart-item-meta .m-note { color:var(--muted); font-style:italic; }
+.cart-item-price { font-size:17px; font-weight:900; color:var(--red); white-space:nowrap; }
+.cart-item-actions { display:flex; align-items:center; justify-content:space-between; margin-top:11px; }
+.qty-controls { display:flex; align-items:center; gap:8px; }
+.qty-btn { width:30px; height:30px; background:var(--dark3); border:1.5px solid var(--border2); color:var(--text); border-radius:50%; font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s; font-weight:900; line-height:1; }
+.qty-btn:hover { background:var(--red); border-color:var(--red); }
+.qty-num { font-size:16px; font-weight:900; min-width:22px; text-align:center; }
+.edit-cart-btn { background:none; border:1.5px solid var(--border2); color:var(--muted); padding:5px 12px; border-radius:7px; font-family:'Nunito',sans-serif; font-size:12px; font-weight:900; cursor:pointer; transition:all .15s; display:flex; align-items:center; gap:4px; }
+.edit-cart-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+/* CART INPUTS */
+.cart-input-section { padding:10px 16px; }
+.cart-input-section label { font-size:11px; font-weight:900; color:var(--muted); letter-spacing:2px; text-transform:uppercase; display:block; margin-bottom:7px; }
+.cart-input-section input, .cart-input-section textarea { width:100%; background:var(--card); border:1.5px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-size:16px; font-weight:700; font-family:'Nunito',sans-serif; transition:border-color .15s; line-height:1.5; }
+.cart-input-section input:focus, .cart-input-section textarea:focus { outline:none; border-color:var(--red); }
+.cart-input-section textarea { resize:none; }
+.cart-footer { padding:14px 16px; border-top:2px solid var(--border); background:var(--dark3); }
+.total-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.total-label { font-size:13px; font-weight:900; color:var(--muted); letter-spacing:2px; text-transform:uppercase; }
+.total-price { font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--text); letter-spacing:2px; }
+.delivery-notice { font-size:12px; font-weight:700; color:var(--muted); background:rgba(255,255,255,.04); border:1px dashed rgba(255,255,255,.12); border-radius:8px; padding:9px 12px; margin-bottom:14px; text-align:center; line-height:1.5; }
+.timing-btns { display:flex; gap:8px; margin-top:6px; }
+.timing-btn { flex:1; padding:10px 8px; border-radius:10px; border:2px solid rgba(255,255,255,.12); background:transparent; color:var(--muted); font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; transition:all .2s; }
+.timing-btn.active { border-color:var(--accent); background:rgba(212,160,23,.12); color:var(--accent); }
+#timingCustomInput { width:100%; background:var(--dark3); color:var(--text); border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:10px 12px; font-family:inherit; font-size:16px; box-sizing:border-box; }
+.whatsapp-btn { width:100%; background:var(--green); color:white; border:none; padding:16px; border-radius:11px; font-family:'Nunito',sans-serif; font-size:17px; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; transition:background .15s,transform .1s; text-decoration:none; }
+.whatsapp-btn:hover { background:#1da851; transform:scale(1.01); }
+.whatsapp-btn svg { width:24px; height:24px; fill:white; }
+.clear-btn { width:100%; background:none; border:1.5px solid var(--border); color:var(--muted); padding:10px; border-radius:9px; font-family:'Nunito',sans-serif; font-size:14px; font-weight:900; cursor:pointer; margin-top:8px; transition:all .15s; }
+.clear-btn:hover { border-color:var(--red); color:var(--red); }
+
+.search-bar input,
+.cart-input-section input,
+.cart-input-section textarea,
+.item-note-wrap textarea { font-size:16px; } /* prevent iOS zoom on focus */
+
+.search-bar:focus-within { border-color:var(--red); }
+.search-bar input { flex:1; background:none; border:none; color:var(--text); font-size:15px; font-weight:700; font-family:'Nunito',sans-serif; }
+.search-bar input::placeholder { color:var(--muted); font-weight:700; }
+.search-bar input:focus { outline:none; }
+
+/* SEARCH */
+.search-bar { background:var(--card); border:1.5px solid var(--border); border-radius:10px; padding:12px 16px; display:flex; align-items:center; gap:12px; margin-bottom:22px; transition:border-color .15s; }
+.info-strip { background:var(--dark2); border:1.5px solid var(--border); border-radius:11px; padding:15px 20px; display:flex; gap:20px; flex-wrap:wrap; margin-bottom:24px; }
+.info-item { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--muted); }
+.info-item strong { color:var(--text); font-weight:900; }
+
+/* TOAST */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(60px); background:#1a5c2a; color:white; padding:12px 26px; border-radius:30px; font-weight:900; font-size:14px; z-index:400; transition:transform .3s; white-space:nowrap; pointer-events:none; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* DRINKS SECTION */
+#cat-getraenke .items-grid { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+#cat-getraenke .item-body { padding:14px 12px; }
+#cat-getraenke .item-name { font-size:15px; }
+#cat-getraenke .item-desc { font-size:12px; margin-bottom:10px; }
+#cat-getraenke .price-tag { font-size:20px; }
+#cat-getraenke .single-price-row { margin-bottom:10px; }
+@media(max-width:600px){
+  #cat-getraenke .items-grid { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); }
+}
+
+
+/* Tablet (≤900px) */
+@media(max-width:900px){
+  .items-grid { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); }
+  .main { padding:20px 16px; }
+  .hero h1 { font-size:clamp(32px,8vw,52px); }
+}
+
+/* Mobile large (≤600px) */
+@media(max-width:600px){
+  /* Header */
+  .header { padding:10px 12px; gap:10px; }
+  .logo-text { font-size:22px; letter-spacing:2px; }
+  .logo-circle { width:38px; height:38px; font-size:12px; }
+  .logo-sub { font-size:9px; }
+  .cart-btn { padding:9px 14px; font-size:13px; }
+  .cart-count { width:20px; height:20px; font-size:11px; }
+
+  /* Hero */
+  .hero { padding:18px 12px; }
+  .hero p { font-size:12px; }
+  .pide-badge { font-size:12px; padding:6px 14px; }
+
+  /* Nav */
+  .cat-nav { top:62px; padding:8px 10px; flex-wrap:wrap; }
+  .cat-tab { padding:11px 12px; font-size:12px; }
+
+  /* Main */
+  .main { padding:14px 10px; }
+  .section-title { font-size:28px; }
+
+  /* Grid — 2 columns on mobile */
+  .items-grid { grid-template-columns:repeat(2,1fr); gap:7px; }
+
+  /* Item card */
+  .item-name { font-size:14px; }
+  .item-body { padding:10px; }
+
+  /* Info strip */
+  .info-strip { flex-direction:column; gap:8px; padding:12px 14px; }
+  .info-item { font-size:12px; }
+
+  /* Toast — avoid bottom nav conflict */
+  .toast { bottom:16px; font-size:13px; padding:10px 20px; }
+
+  /* Cart panel — full width on mobile */
+  .cart-panel { width:100vw; right:-100vw; }
+
+  /* Modal — slide up from bottom on mobile */
+  .modal-overlay { align-items:flex-end; padding:0; }
+  .modal {
+    max-width:100%;
+    width:100%;
+    max-height:92vh;
+    border-radius:18px 18px 0 0;
+    border-bottom:none;
+    transform:translateY(100%);
+  }
+  .modal-overlay.open .modal { transform:translateY(0); }
+
+  /* Modal header & body */
+  .modal-header { padding:16px 16px 13px; }
+  .modal-item-name { font-size:19px; }
+  .modal-body { padding:16px 16px; }
+
+  /* Modal footer — stack on very small */
+  .modal-footer { flex-direction:column; gap:10px; padding:14px 16px; }
+  .modal-total { display:flex; align-items:center; gap:10px; }
+  .modal-total small { margin-bottom:0; }
+  .modal-total-price { font-size:28px; }
+  .modal-add-btn { width:100%; padding:14px; font-size:15px; text-align:center; }
+
+  /* Size buttons */
+  .modal-size-btn { min-width:56px; padding:8px 4px; }
+  .modal-size-btn .ms-price { font-size:15px; }
+
+  /* Extras grid */
+  .extra-row { padding:10px 12px; }
+  .extra-label { font-size:13px; }
+}
+
+/* Mobile small (≤380px) */
+@media(max-width:380px){
+  .logo-sub { display:none; }
+  .cart-btn span:not(.cart-count) { display:none; }
+  .cart-btn { padding:9px 12px; }
+  .item-name { font-size:16px; }
+  .add-btn { font-size:13px; }
+  .customize-btn { font-size:12px; }
+  .size-btn .s-price { font-size:13px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo-block">
+    <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAMxBkUDASIAAhEBAxEB/8QAHQABAAICAwEBAAAAAAAAAAAAAAgJBgcBBAUDAv/EAF8QAAEDAwICBAcLBQ0FAwsFAQABAgMEBQYHEQgSITFBUQkTImFxgZEUFTI3UnWTobGy0RhCVXLBIzNUVmKCkpSis8LS0xY2dMPhU5XwFyQnQ0ZjZYOEhaQlNGZzo/H/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AhkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHKNcvUir6gOAetZMayC9yNjs9kuNe9zuVraamfIqr3eSimc0HD9rJW7eJwC7s3/7ZiQ/fVANYA3XaeFzWOtn8XPjjKFu2/PUVDdv7O5n1s4J81np45K3K7FSucm7mNbK9W+b4KARWBMCHgeunLvNqBRovcy3uX61efdvA/U/nZ7EvooVT/EBDgEyk4IH9udNX0Un/U/ScEK9ucf/AIoEMwTM/Ih//nH/AOKcLwQO7M5T+qf9QIaAmQ7gfn/NzyNPTRKv+I+T+B6v28jUGmRfPbnL/jAh4CWdVwRZS3f3Nmtml7vGQSs+xFMGyLhP1atj3JR2+jurUfyotLPtunf5aNA0KDa9Zw6az0reZ+CXCRv/ALp8ci+xrlUw/I9Ps3x17mXzFLzb1RvMqz0cjU2791TYDGAfpWPRdlY5NvMflUVOsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfuON8j0YxjnOVdkRE6wPwDY2E6IaoZfG2ez4nXLSq5GrUTt8SxPP5WyqnoRTeen/BhdKuNajL8hZRbLt7mpY+ZV8/O78AIjoir1Iqnr47i+RZFUNp7HZa+4yOdyo2ngc/p9SdBZBg3DfpTi0VO9mOxXCsi2c6etcs3M5O3ld5KepDa1JbbdSRtjpKClp2N+C2KFrUT0IiAVtY/wAMGsN0la2oxpbZGqb+Mqpmp9Td139RtzFuCapfFFPkOYsYrm7vgpabZWr3czlX7CaYA0FZOEnSCipI2VtuuNxnRqI+Satcm69+zdkNh4lpDpziz2vs+KW2J7W8qPkga93pVVTdV85nQA68NDRQbeJo6eLbpTkiRPsQ7AAAAAAAAAAAAAAAAAAA+U1PTzfv0EUnRt5bEX7T6gDwr1huJ3mmkp7pjVoq2SN5XeNoo3Lt6VQ1pe+F/Ru6yLJJjUlK9U23pal8SJ6kXb6jdAAiLlHBPZ6mV78dy2ooGq5VayqhSZETu3TlU1bmXCDqXZ5Xe80lvv8AEjd0WB6xPXzbPRE+ssMAFSuXaaZ5iUrmZDitzoOVvMr3wq5m36zd2/WYkrXJ1oqeouSmp6eb9+gik6NvLYi/aYJmujOmuYSulveK0D5XN5VlgYkL/wCkzZQKpwTbzvgutc0NRU4lkM9JIiq6KmqGeNaqdjd+hU9K7mh8w4a9WsdZLOmOSXKlibzumo3I/ZP1V2d7EUDTgO1cLfXW6pdTV1JPTTt+FHLGrXJ6UXpOqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+4o5JZGxxMc97l2a1qbqq9xuTSnhx1CzlY6p9Atot3jUZJPVtVHInaqR9a+vYDTCIq9RmOBaY5znNUyDGsdrKxrulZuXkiRO9Xu2T6ydGmvCnpxi8fjrvTyX+v36JqldmN9EadHt3N6Wu20Nso4aShpYoIYWIxjWNRNmp1IBCzTrgxulXH7qzO/Mo9l29y0rN1Xz86/gSZ020X0+wSKCS0Y/SLXRxo11VMzxkjl7V5nbqnqNigD8xxxxt5Y42sTuamx+gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcORHNVrkRUXrRTkAY1mWB4jmFE2kyKw0NdE1d288LeZvoXbdPURs1E4NLRWNqq3Er0+3yq5z46WVqyxqnY1FVd09O6kuABVzqHoHqbhTPdFwx6aqo1XZKmk/dW+tE8pPWmxq+Rj43uY9qtc1dlRU6lLlJI45G8skbXp3OTc1VqLw/aa5rFUy19kbT18yq5Kund4uRrl7V26/Qu4FXwJMat8JOV44s9bidSl7t8UXjHMeiRzN70Tsd9XoI6Xi1XKz1jqO6UNRR1DU3WOaNWO279lA6QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD9Ma57ka1FVV6ENz6P8OedZ6sVdNRvtNpWVGvnqGbPVO1WsXp6u1dvWBpqCGWeZkMMb5JHqjWtam6qq9iIbt0k4a85zV0VZXUzrRbfHIyR0zf3XbtVG9nr9hMTSXh5wXAoWyMom3C4NkR7aydN3pt2dyerY3DHHHG3ljjaxO5qbAae0n4eMDwONsrKBlwuDJUkZVzpzPTbs83q2Nwxxxxt5Y42sTuamx+gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcORHNVrkRUXrRTDc70uwfN2qmSWKnrFVnIjtuVzU8yp0ovnQzMAQm1b4OaylY+u09uC1aOkVUt9Uuzmt7OWTqX0KnrIr5Tjd8xi6y2y+2ypoKqJytdHMzZejtTsVPOnQXAmF6laZ4nntsnpL7a4J3vjVrJVb0xr8pFTpRfOgFTYJP6ycJeRWBZ7jhkrrrQRReMfDIqNkTvRq9TvQu3rI1XO3V1rrH0dxpJqWojXZ8UrFa5vpRQOqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB96Gjqq6qjpaOnknnkdysjjarnOXuRE6wPgZxpbpZmOo1yWkx22Pkjam8lTJ5MUaed3avmTdTfOgfClcLpLR3vPmOpqJyNmZRNd5T07nqnV6E9vYTQxbGrJjFuZb7Hb4aKmZ0NjjaiIieYDSGhXDJjOErSXe+Iy73djUeqys8mGT+S3qTbv6VJCRxxxt5Y42sTuamx+gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABw5Ec1WuRFRetFNaayaL4jqXSNS50ccFYxvKyribyyMTuRU+xeg2YAKztZuHfNtPkmuMdK+52ZJVayohb5bW9ivb1om3anR6DTLkVq7KmylyFdSU9bSvpqqJskT02c1UIya/wDCzZ8ke+8YVEy23FyeXC1P3KRe9U7F86fWBAkHu5nid/xC8TWq/wBumo6iNyt8pPJfsvW1epUPCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADlqK5dkTdSQ/Drw1XrPJIr1kfjbXYtuZiK3aWoXsRE/Navf1r2d4GsdJdLMs1JvPuGwUDnQs6Z6l6bRRJ517V8ydJPXQrh9xPTy2x1M9MlfenKjn1cqeU3+S1OpE8yevc2VguJWXDrBT2ey0UNNBC1E2jbtuvee+Bw1Ea1GtREROpEOQAAAAAAAAAAAAAAAAAABw5Ua1XOVEROtVA5B5l3yCyWmilrLjdaKmgibzPdJO1uyetTUeXcUeklhjlZFe5bnVNbuyKjgWRHL3c/wfrA3ecOVGtVzlRETrVSFeWcbNZJFLBjeHxRq5uzKirqF3avfyN/zGnso4ldXr6yWFcmdQ08reV8NLE1qKnpVFd9YFlklyt0buWSvpWL3Oman7TEMt1c06xaR8d4yq2xPY3mVjJ2vd6NkXffzFWV4v97vE/jrpdq2sk223mnc7o7ulTzlc5etVX1gWS1XFbotAxVS/wBZM75MdBIqr9W31mHZRxn4RSOc2wWW63HyfJdNG2JFd/SVdvUQKAExZOOGsT97wCB361wVP8CnRn438iX94wa1M/Xq5HfYiESABKuTjazZf3vEseb+t45f8aHXdxsah9PLjOLJ3bwzr/ziLgAlE3jX1G28rG8UVfNT1Cf84+0fG1nafvmKY279Vsyf8xSK4AlnBxu5Sn79hNmf+pPI37dzvxccNx2Txun9Lv2q24O/yEPQBOHHeNexTva2+4pW0aK/ZzqZ7ZURvf0q0z+i4tNGKhP3S73KlXumt7/8O6Fb4AtJxnX3SnIXsjt+WUbXvejEbUL4l2/odt0ec2HT3W11DUdT3KjmRU3RWTtdunqUp0RVTqVUO5a7tdLXP4+3XGrpJflwzOYvtRQLimqjmo5qoqL1KhyVd4/xC6wWWOGGmzSumgi2RIqhGypsnZu5FX6za+G8aOVUEaQ5HjdDdd3dM0UzoXNT0LzIv1ATtBHjCuLrTC8Roy9S1tkqXO2ayanV7F/nN3RPXsblxLN8UyujdV2C+UNbE1dnLHM1dvVuBkQOGqjmo5qoqL1KhyAAAAAAAAAAAAAAAAAAAGFam6ZYpn9pnor7bYpXyRq1ku2zo3djkVOlFIF678O+U6eLLdKGCW5WLnVEmY3eSJP5aJ2fyk9exZSfCvpKeupZKaqibLFInK5rk36AKb3IrV2VNlOCafETwrNmhqckwTkZU87pJqBE5WOb17t+Svm6l8xDa6UFXbK6ahrqeWnqIXK2SORqtc1U7FRQOqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHYt9HU3CsipKOCSeeVyMZHG1XOcq9SIidanZx2yXTILrDa7RRy1dVKuzWRt3XbtVe5E7ye3C3w+2/DaOHIb/CyqvEjUVquToi37G93p61+oDC+HLhZ8RBS5NnSMWq52yQ0CpzNY3r3d3u83UnnJf0VLBRUsdNTRtjijTla1E7D7IiImyIiInYgAAAAAAAAAAAAAAAAAA/MkkcbeaSRrE73Lsa91P1lwLT+nmbeb5TrWti546SJfGSPXsTZvSnpXoA2IeJlWWY9i9D7uvl0pqOn5uVXvkRERfP0kJdT+MDKrpVvjwqlSzUys5Ulm2kk3+UidSevcjtlGV5HlFY6ryC81lxmc5X7zSKqIq9eydSeoCdGoXGBg1jqZKfHKae/wAjG9DmIscfN3cy9nnRFI6Z5xT6m5GyopqCsislHMq/udO1Hv5V/N5nfsRDRAA9C83u73mp903W5VdbNttzzSueqJ3dKnnqqr1gAAAAAAAAAAAAAAAAAAAAAAAAAAAAO1brjXW6pSpoKyelmb1SRSKxyetDqgDcWHcSerOOsigXJJLlSRt5Ww1jUfsn63Q72qpv/TvjLtFYlLRZbZZLdKrmskqonLLGqdrlRE3T0bKQeAFumG51iWX0Lq3Hr7RV0LV2crJW7ovnTfdPWZG1Uc1HNVFRepUKdLVdLjaqttXba6oo529UkMiscnrQ3/pbxZ53i/uejv8AFFkNviYkaJKvi5Wp38yJsvrTp7wLDQaW0n4kNP8AOmsp31zbVcpJUjZSVPkudv1bL1L6lNzxyRyN5o5GvTvau4H6AAAAAAAAAAAAAAAAVEVFRURUXsU0LxA8Otj1DhqLnbnMoLw2NVikaz4bu53en2G+gBUTn2GX7CL9LZr/AET6eojVdl28mRPlNXtQx0tO1z0nsWpOPSU1ZTMSsY1Vhmamz2u8y9hXfrFpVlGmd89w3mketNL5VPVNTyJE7vM7zAYCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAco1y9SKvqA4B61kxnIb3I2Oz2S43B7ncrW01M+RVXu8lFMzp9B9YJ0RWafX1N/+0plZ97YDWwNppw86z7b/AOwNz9rP8x1qnQbWGnRVk0+vi7f9nTq/7u4GtQete8byCxyOjvFluFve13K5tTTPjVF7vKRDylRU60VAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyPT7Dr5m+R09ksVI6oqJXJuu3kxt36XOXsQ/WnOF3vOclp7JZKZ0s0rk53qnkxt36XOXsQsj0C0hsemONxwU8LZrlK1HVNS5vlvdt9SJ2J2AdTh90Tx/TGxsckLKu9Txp7qq5GpzL3tROxqdxttERE2RERE7EAAAAAAAAAAAAAAAACqiIqqqIidqmA6o6t4Xp5QyyX27RMqUiV8NMzynyr2IiJ0/sAzySSONvNJI1id7l2NPatcRGCYFE6J1a243FkisdRweU9Nu1exPXsRC1o4lcwzaR9DZ55bRa0kVzEjd+7O9Lk6vV7TRU8ss8r5ZpHSSPVXOc5d1Ve9QN2as8SeeZq6Wko6p1ntvjVfGyB37rt2Ir/wANjSlRPNUTPmnlfLI9d3Pe5VVy96qp8wAAAAAAAAAAAAH0hhlmkbHFG973LsjWt3VVM2xrSDU3JIvHWbCrzUxb7eMWmcxm/wCs7ZAMFBvbHOFLV26SsbWWmltDVdsrquoReVO/ZnMbDoeCDIHJvXZ1bIV7oaSST61VoERgTdsHBLaIntW+ZhV1TebykpYWxKre7dyO6TNqbg+0giREel/n88lc1PusQCuwFkUXCZouzbmslwk/WuMn7FQ+ycKeiif+zdV/3hN/mArXBZT+Spop/Fup/wC8Jv8AMfOThP0Vd1Y/Ws/VuM37XAVtAsZn4RNHJN+SkvMP6leq/a1TFsl4LMMqHOdYcgu9Du3oSocyVEd39DEXb1gQPBMGo4HrlyqtPn9JzdiPoHbe1HfsMNyvg+1KtTne9VVbL0xG8yeJe6Nyr3bOTbf1gRwBtC8cP2sNppn1NXg1xWFicznQqyXZPQ1VX6jXt0tF0tU/iLlbqujl+RPC5i+xUA6IOVRU60VDgAAAAAAAAD9Mc5jkc1VRU6jbuk3EJqDgLoqWG5uuVsSRHPpKtyuTbua/4TfrTzGoABY9pXxSafZi1tLcpn2K5uXZtNUdLXfqv6l9HQvmN50NXT1tKyppZWyRPTdrkUpvaqtXdF2U3Do9xC53p6sNEyufc7QkiOfSVDt1RvajH9bejs6U8wFmwNPaOcQeE6iQ+JjqUt1y5+X3FOuz186dip50NwNVHNRzVRUXqVAOQAAAAAAAAAAAAAx3UHDbHm+OVNkvlFFUwTN28pOlq9iovWioZEAKv+IPRm96YX5+8clTZ5nr7mquXqTsa/uX7fqNTlvWc4paMwsFRZrxSRVEE7FaqPbuVx8ROi930yv0kkcclRZZnr4ifbdWb9TXfsXtA1CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB7+GYfkeX3OO34/aqitle9GKrG+Szfq5ndSes2Jw76JXfUq7xVFQyWlsrHbyS7bOkRF6Ub5vP8A+EsO0+wbHcHsENnsVtp6aFmyuVrE3c7b4Sr1qvnAippZwbPmibV57dnxObIm9HSdCOb53qn2IhI/C9FNMsRe2Sz4nQJK1vKklTGk7/TzP3Xc2GAOvBQ0UCIkFHTxbdXJEifYh2AAAAA69RQUNQitnoqaVF60fE12/tQ1hnHD5pflUFQtTjdNTVcu7mz037k5rl7fJ239Cm1wBBXV/g/udjtU14w67e+UcLVdJRTN2k2ROlWu6l9ConpIq1EUkE74ZWOY9jla5rk2VFTrRULk3Ijmq1yIqL1opWlxo4tDi2ulxjgVni7jCyvRGt2RFfujvraq+sDSoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABkenuHXrN8lprFZKV01RM7pXbyY29rnL2Ih0cTsF0yfIKSyWekfVVtVIjI42/aq9iJ2qWV8Oujtp0wxeJixMnvNQ1HVlSrelXfJTuanYgHY0C0hsmmONR09PE2a5StR1TUub5T3bfYnYnYbQAAAAAAAAAAAAAAFVERVVURE7VAHlZLkNnxyhdW3iuipIG/Ce9yIiJ3r5jX2vGtOM6aWh7KisZPdZY1WnpYlRz3dy+ZPOpADV/V3LtSbo6e71z46NvRFSRuVGIidSr8pfOvq2AkHrpxbrUU1TYsBp0R3jHMfcZPgq3q8hq9fpXo8ykSL5eLne7jJcLrWz1lVJ8KSV6ucvm9HmOgAAAAAAAAAAPexDD8lyyujo8fs9XXyPejN42eS1V6t3L0J61JKaccGd+r4/dWZ3uK1tReikpm+MkX0vXoT1IoETkRV6kVTNMH0qz/NKiOLH8Zrqlr05klczxcfL38ztkX1FhOAcPOmGIRUz6WwRVVdCqOWqql8a5zk7U5uhPQmxtWGnp4f3mCKPo28hiJ9gEFsI4L8quMSVGTZDRWlEd0wRROmeqenoRPrN04Zwj6X2eJHXinrL1Uo7dr5qhzWondyt2RfWSFAGM4ngOHYtTLBYsdttGxV3VWU7Ob27bmSRxxxt5Y42sTuamx+gAAAAAAAAAAAAAAAABw5Ec1WuRFRetFOpU2m1VTVZU2yima5NlSSBrkVPWh3ABqnKeHjSTI5JJa7FKeGWRyuV9G5add/5mxprLeCi1VMkkmM5XNQIrlVkVXF45qJ2Jumy/aS7AFamc8MGquMxz1ENoZeKSFVVZqKTmXlTt5HbO9iKadulsuNrqlpbjQ1FJOnXHNGrHJ6lLjHIjmq1yIqL1opj2XYRiuWUTaO/2OirYWruiSQtXZfTsBUSCemp/B7iNzbU1uHVdRZp/FqrKZzlmjc/+d0p7SMOonD9qbhbPdFZYZa2iXoSopP3RPQrU8pPZt5wNUg/csb4pHRyMc1zV2VFTZUU/AAAAAAB9qSqqKSoZUUs0kMrF5mPY5Wuaveip1El9EOK/IselprVmivu1tjj8UydP31ncrvlenr9JGIAW6YDmuP5rYYbvY7hBUwv6F5Hp5Lu70mSFSGnme5Lgt2ZcLBcJIFRyOfCqqscm3ym9vp6yeHD/wASFh1ASmtF1RltvPi0R7JH9Eru1WL2p9aAb/Bw1Uc1HNVFRepUOQAAAAAAAAAAAHhZxitoy+wVFnvFLFUQTMVqo9u/We6AKwuIrRq7aY5C9WxyT2aoevuao235f5DvP3L2mpC3jPcRs2Z47U2S9UkdRTzsVqo5Ope/1Fa/EFpHeNLsqfSTxyTWuocrqKq26Ht+S7ucn19YGrwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2pw4aUVuqGYtpuR7LXSKj6yVE7OxiL3r9nqNYUkEtVVRU0LHPklejGNam6qqrsiFofDLp/Dp9pfQW7mjlqqhqVFTI1myrI5Onp6126k8yIBmuGYza8VskFrtdNHDFExG+Q3ZOhNj2wAAA36dgAPzJJHG3mkkaxO9y7GtMw140uxSpkprzk0LJ43rG+KJqyvaqd7W7qBs0Gg6ji40ajcqMuN2mRO1lvciL/SVBT8XGjUjkR9xu0Kd77e5U/sqoG/AatxfiB0nyOZkNuyumbI96MaypRYFVV8z9jZUFfQ1CIsFbTSovUrJWu39igdgr58Ien/puo1/+ERffeWDFePhBquGo13ZDE9r1p7VAyTZepyq923sVPaBHUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOzbaKquNbDRUcEk88z0ZHGxN3Ocq7IiIddqK5dkTdSbfBJolDR0bc9yWBHVr+iippGdMLVT4a7/nL9SelQMt4UdBoMKtUV/v0LX3moajl/wDdp1o1F83b3r6iR4RERNkREROxAAAAAAAAAAAAAA8rJchs+OW91fea2Kkp29LnvciIid6gd+tqoKKlkqamRscUacznKvYRV4leJ+3WmKfGsFmZW17mcs1Z1xwqvW1PlOT2J29xrDia4lK3MZqjHcPmkpLMxyskqWqrX1HZ5Pa1q+1fN2xnc5XKqqu6qB3b5d7le7lLcbpWTVdVKu75ZXK5y/8ATzHRAAAAAAAARFXqMp0+wHKM5uTaLH7ZLUbvRjplTaKNV+U7q9XWTR0a4ScZx/3Pc8ylbfK1Yt3UytVsMT/R+dt5/YgEQdMtJc41CrGw4/Z5XQq3mWpl8iJE/WXr9CbqS30o4P8AFrU2muGa1Ul5quRHPpWqsULH93R0u2867L3EmrVbKC10UNHQUsUEMLEjjaxqJs1OpDtgeJiuJ4/i9B7hsdrp6On5uZGMYiIi+Y9sAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfmSOORvLJG16dzk3P0ANUajcP+m2bRVMlfZWwV8yq5tXTu8XI1y9q7dfoXdCKOr3CZl+MLPXYrL7/22KPxjmo1GTt7026nerZfMWCnDkRzVa5EVF60UCnG40Fbbqp9JX0s1NOxdnxysVrm+lF6UOsWr6p6P4PqJSSpfLREtYsXi4aqPyJIu5UVPs6iD+tPDXmGEPfXWmCW8WtZFaxY2bzNTztTr9XsA0QD9yxyRSOjkY5j2rs5HJsqL3H4AAAAfWlqJ6Wdk9NK+KVio5j2OVFaqdSoqdSnyAEtuHPikrqCopMf1Aqlmo2tSKKucnS1Ozxnf+t7e8mvarlQ3WhhraCqiqIJ2JJG9jkVHNXqXoKcjcXD/rjftN7vBBUTTVtlVeV9Ort1jaq9PJv9n2AWbAxnT3N8fzjHoLzY7hDUQyIiKiO6Wu7WqnXuncZMAAAAAAAAAAAAw/V7BbPqBhNdYrtRpP4xirA5F2fHJ+a5q9ioZgAKkNTcIvGB5TU2S7wOY6NyrFJts2Vm/Q5P/HQpixZ1xM6S2vUfCqhUSOmutIxZaWo5N1RyJ8Fduxe3/oVp321V1lutRbLjA+Cpp3qyRjk6lT9gHRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG8uCrCVy7WSlqZkb7ktEa1j1c3dFei7Mb7d1/mlkrURrUa1ERE6kQi34PDFKeh08uWUSxr7ruFYscb+r9yYm239LnJSgAAA36djz8jutNY7HWXWrkjjhpYnSvdI5GoiIm69KnoENvCC6iVNLLSYDQVaoyoibU1jWL+bv5LVXzqi+zzgap184ispzatntVmr5rfZY5VVninK2SXs6VTpRvm9vcaIke+R6ve5XOVd1VV6z8gAAAOUVU6lVDI8PznK8Sq4qiw3uspPFyJIkbX7xqqd7V6F9hjYAlDYOM3NKOyT0d1sNBcax6KkdW2Z0SsXvVuyov1Eec4yW5ZflFbkN2k56ysk55FTqTo2RE8yIiIeIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGa6NYFX6hZvRWOlV0UDno6pn5d0ij36V9K9SAbO4PNHVzrK2X29R8tnoXc7GPZulQ9F6v1U+3o7yw+ipYKKljpqaNscUacrWonYeLgWJ2nDcbpLJaaeOKGnjRm7U232TrMgAAAAAAAAAAAAAY5qHmdjwbGqm+32sjp6eFu6Iq9L3djUTrVVA+me5dZsMx6pvV6rIqengYrt3r1r2J6yuXiF1rvWpl7liiklpbLG7aGn32V6IvQr/wAOw6ev+sN81QyJ808klPaYXr7ko0d0NT5Tu932dSefVgAAAAAAANgaQ6TZbqVdkprLRObSs6ZquRNo2InWifKXzJ9QGD2+iq7hVx0lDTS1FRIvKyONquc5e5EQlVoNwoV9zko71nzXU9G5GytomO6XJ3PcnV6E9pIHQ7QLEtPbXHK+kbWXZyo+SqlTd6L8lO5PMhuRqI1qNaiIidSIB4mJYlj2KW5LfYbXT0VMi8yMjYiIinuAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPzJHHI3lkja9O5ybn6AGjdb+HLDc7oZ6ygpEtd7VyyJVQJ++L3Ob1OT6/OQW1a0ny/Ta6rS323u9zu6YqqNN4novV09i+ZfrLWzycoxuy5NbnW+90ENZTPTZzJGoqKncoFPoJW8QPCrc7PJWX3AYZKygajppKLfd8adzFX4W3cvT3b9RFepp5qaZ0NRE+KRiq1zHJsrVTrRU7APkAAAAAzLSzUTINP75HXWmqk8Qr0dNTK5eSTbt8y+csc0M1YsepOOxVVHUtSsY1Emhcuz2u7d0KsTJ9N83vmCZHBebJVOjkY5PGRqvkSt+S5P/ABsBbiDWGgertj1NxuOoppmxXGJqJU0zneWx3n83cvabPAAAAAAAAAAAAqIqKioiovYpFvjH0KZkVmmzHF6Le60jFdUQxp0zxp0r60609ncSkPlV08VVTSU07eaKRqtcnegFNz2uY5WuRUVF2VD8klOMzRWTC7yuXWOlVbJXSfu6NToglX9jvt9KEawAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdi3QuqK+CBibvkkRjU86rsBaTwx29ls0Dw6mYxGK62smciJt5Uiq9frcpsc83F7Uyx45b7PG5Hso6dkLXIm26NTY9IAAABVNxDXyS/6yZNWP8Agx10lOxObdEbGvJ0exV9ZZ/nd1Sx4ddrwsviko6V83Ptvy7J1lRd2q5LhdKqumcrpKiZ0r1XtVyqq/aB1QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHYttFU3CuhoqSJ808z0jjYxN1c5V2RELLuF7SWg04wWmfM2Oe8VrEmq5uXqcqfATzN6k9a9pHzgO0oS53d+e323OfSU+7Ler+pZO1+3bt1J6/MTlRERNkREROxAAAAAAAAAAAAAHh5tlNpxKw1F3u1VHBDCxXKr3bdSAfLUDMLLhON1V8vdXHT08DFd5S9Ll7ERO1V6itnX/V+96o5K+pqJHwWuBypR0nN0Mb8p3e5U9nUnn7HEVrFdtTsleqSyQ2aneqUtPvtv/Lcnf3dyes1MAAAAAADlqK5URE3VT72+jqa+sipKSGSaeVyMZGxquc5V6kRE61Jm8N/C57lgpcnzhGrWczZIKFU3bG3r3d3u+pPOBrnh04aLvmz4r5lCS26zbc0cSoqSTL2b/Jb9a+YnZhOLWjErHBabRSRU8MTEbsxqIh69FSwUVLHTU0bY4o05WtROw+wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABw5Ec1WuRFRetFI5cSnDlb85V96xuGOjvTvhK1Nmyr/AC/x6/T1EjgBUDmGL3vE73UWe/UEtHVwOVrmvTod09aL1KnnQ8UtJ140hsGpmPSQ1VM2O4RNVaeoYiI9i+ZftTtK49TsCvuA5DLarxTuREcqRTI1eSRE7vP3oBiQAAAADJdOs0veDZJT3uyVToponJzM38mRu/S1ydqFkugmrlk1NxqKpp5WxXCNqNqadzvKY7bp3/YvaVamUaaZvesDyanvdnqHMexyeMj38mVu/S1f/HQBbgDW+huqtl1HxqCspZ2tq+XaWJy+U1ydaL5zZAAAAAAAAAAAAeDn2K2zMsZq7FdYWy09RGrPK7FVOsq31hwWv0+ziusFWrpIo5FWnnVuySx79C+nsXzoWzGh+MDSaDPcHfcrbRot8t6LLDI3o5monSxfT9uwFb4P3PE+GZ8UjXNexytcjk2VFQ/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2sDi8fm9jgX/ANZcIGe2RqHimR6Xoi6lYwi9S3elRfpWgW6gAAAAMG4gHcuieYu7rROv9lSqAtc4h120MzRe6zVH3FKowAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGZaO4NW6gZ3b7BSq6OKWRHVEyN3SKNF8pf2J51Qw5qK5yInWpYhwT6Wsw7AW3+7W9Yr1dkSVXP6VZCqeQ3bs7186+YDdeDYxbsRxylslsibHBBG1mzepdk2PcAAAAAAAAAAABVREVVVERO1QOvca2mt9FLWVcrYoYmq57lXqRCuHin1iqs9ymptVrrXvsdNKrWOToSdUXr/VTs7+vuNqcb2tKrVyYHjNxcqI3a4vj6OTf/1aL3qnX5vT0Q6VVVVVetQOAAAAAA7dot1bdrjDb7fTyVFTO9GRxsTdXKotFurbtcYLfb6eSoqZ3oyONibq5VJ+cK2gNHhluiyDIIWT3iZqO6U3SJF6dm/t7wPlwrcPlFh9HDkuSQx1N5kajmIqbtgRexvn71JLIiImyIiInYgRERNkREROxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1zrZpbZdRMdmpKymYtTy7xvRPKRezZexfObGAFTWq+nt60/wAhlt1yhesHOqQz8vQ5O5fOYYWqa1aYWbULHp6SqpmLUKzyHbdO/Zt3L5yt3VfT686f5HLbbjC9YVcviJuXoend6UAw0AAAABnWi2odx07zKlu1PzzUfjG+6qbm2SRu/X6U7Cz3AMutGaY1SXy0VMc0NRGj/JXqVez1FRBu3hZ1fqtPssp7fca2Rliq5UbMq9KQqvRzbd3f7QLKwde3VtNcKKKso5WywStRzHIvWinYAAAAAAAAAHDkRzVa5EVF60U5AFePGzpdLiedSZPQNR9vur1klRkfKkUq9K+byuv0795HUto1gwq253glysVwpPHrNC7xKouzmyfmuRe9F2Uqty+w3DGMkrrFdIFhq6OZ0UjV83UqeZU2VPSB5IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAco1y9SKvqA4B+uR/yXewcj/ku9gH5B+uR/yXewcjvku9gH5AVFTrAAAAAAAAAAAAAAAAAAAADJNLfjMxf53pf71pjZkmlvxmYv8AO9L/AHrQLdAAAAAGBcRPxFZr8zVH3FKpC1viJ+IrNfmao+4pVIAAAAAAAAAAAAAAAAAAAAAAAAAARFXqP1yO+S72AfkH65H/ACXewcj/AJLvYB+Qfrkf8l3sOFRU60VAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD9Ma570Y1FVyrsiJ2gbW4XNOptQNTKOGaidU2uhc2ordl2RURehqr51+pFLOqGlhoqOKkp28kMTUaxvciGjeDbTRuEadw19woHQXevTx0znO3XZydDduzZNk9pvgAAAAAAAAAAABovi41cp9PcNWit1Y339rt2QRIm+ybdL18yfbsbVz/K7ZhmMVl+u0rY6emjV/T2qidRVtq9nNw1Azevv9bzRslkVKeDm3SGPfoan2r51UDF7hWVFfWy1lXM+aeZ6vke9d3Ocq7qqqdcAAAAB2KCjqK6sipKSF800r0YxjG7uc5V2RETtU+DUVy7Im6k2uCXRCCkpGZ7k0CPrXf/ALKlkZ+8NVPhrv8AnL9SelQMm4T9AKfD7dDkuS07Jb1OxHNY5N0gavTsnn71JLoiImyIiInYgRERNkREROxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANc63aW2bUXG56Orp2pU8v7nIieUi9iovYpsYAVJan4NecCyeey3aBzVaqrFLy7Nlbv1p+1DFC0XiE0jtOpuKT07omRXSJqvpKhG9LX7dCehe0rPyywXPGMhrLHeKV1NWUkixyRu83ai9qL1ooHlAAAcoqoqKnWhwAJkcD+s6rUswPJLg5NmbW9z+nnRPzFXvROrzegmgioqboqKi9qFONrr6q2XCCvopnw1ED0kjkYuytci7oqFmHDBqtQ6kYLTc6Mhu1GxIquFF38pE+F6F60/6AbeAAAAAAAAAAAhVx56VMp5Y8+s9G5rOiOvVq777r0O9S9HrTuJqnlZdZKTJMauFjrY2PgrYHwPR7d02cmygU+AyfVHFKrCs7uuN1Tle6jncxknLt4xnW13rTYxgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyfT/AAPJs5ujaDHrZLUuVyNdLttHGq/Kd1J9pMvSXhAxi0sprhm9S681fIjnUrN44Y393e7bz9C9wEKcVxHJspqm02P2WsuEjnoz9yjVWoq9SK7qT1qb7wLg9zy71EbslraWwQK3mcnL46RP5OyKib+tSc2LYpj+MUPuKyWynpIObmRjGIiIvmPbAjdiXB3ppb4P/wBemul5n333Wo8Szb0MRF+s2RjWhOk+Pva+iwq1TOa3ZFrIUqfX+6b9PnNkgDw6fD8Sp9vc+LWOHbq5LfE37GnaSwWJqbJZLaiealZ+B6QA8mXGcblTaXH7S9O51HGv7Dyrrprp7dKd8NdhGOyo9Nlctth5k9DuXdF9BlYA0pe+FvRq6OV647PSPVNualq3s29W6p9RqXN+CqkWGoqMTymaJzd3RU1ZEknN3N527benZSYoAq71B0B1PwyP3RX49NVUe+yVFH+6t9aJ5Sew1dLG+KRzJGOa5q7KipsqKXJyRxyN5ZI2vTucm5p3Vnh3wPPInyrQst1wfIsj6yBOV679/Yvr3ArLBubWbh3zbT1s1xbSuudmbIrW1MLfKa3sV7OtE27U3T0GmnIrV2VNlA4AAAAAAAANiaL6Q5PqncZKaxpFBTwqiTVM+6MZ5k2RVVTXZZrwd4zDj2hVhmbyOluUHu17kZsvlqqpuvb0bAR9/Iiyn+Otm+gl/AfkRZT/AB1s30Ev4E5QBBr8iLKf462b6CX8D1cP4NcksuWWi8T5jaZYqGthqXsZBJzORj0cqJv2rsTQAAAAAABj2pePSZbp/fsZhqGU0tzoJaVkr03axXtVEVUTsId/kRZT/HWzfQS/gTlAEGvyIsp/jrZvoJfwH5EWU/x1s30Ev4E5QBBr8iLKf462b6CX8B+RFlP8dbN9BL+BOUAQa/Iiyn+Otm+gl/A0frRpHk+ll0jpL42KaCZVSCqg3Vj9uzpRFRfMWqmneMHFock0Nv0rvFtltkC10blbuu8fTsi9nRunrArJAAAAAAAAAPvQUdVX1UdLRU8tRPIvKyONquc5e5ETrA+B2bfQ1lwqW01DSzVM7/gxxMVznehE6VJKaOcJeSZD4i45jM60UEsXjGQs2dK7uRy9TfrX0Ev9M9JsKwCkibY7NTxVKReLlqFbzPk71VV6VAgjgfDBqnk8dPU1FpbZqOZUVJa12zuVe3kTd3t2N4YpwUWemex+SZXUXBEciuZSxJC1U7U3XmX7CXLURrUa1ERE6kQ5A0zZuGHRq1yJJHjDqh6JtvU1L5UXz7Ku31Gf2vT3BLZTR09FhuPwsjTZOW3Q7+teXpMnAHlx45j0aIkditbETq5aSNP2HL8esD/h2O2O9NIxf2HpgDwKnCcMqUVKnEbBMi9aSW2F2/taYNkHDpo/e3ufU4hSwK53MvuRy06epGbIiG2ABF3MuDLCa97n41d7hZ92+SyV/j2IvrTfb1mkdReEnULGYpqq0T0mQUkUavc6HeKTZP5Luj2KWIHDkRzVa5EVF60UCna82e6WarWkutvqaKdE38XNGrF27+k6JbrmWDYnl9uSgyGx0dbTou6I+JN0XzL1p6iJGt3CJNQUtResArFnYj3Pdbpl6Ws/kPXr9DvaBEEHdvVquFmuMtvudHPSVMS7PilYrXJ6lOkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANt8K2ns2e6n0bJaJ1Tbbe5tRV7LsnQvkovr6fQimpWornIidaljPBVpu3DtNoLvX0LoLtdESoe5zunxbk8lNuzZNvWqgb4oaWGio4qSnbyQxNRrG9yIfYAAAAAAAAAAcOVGtVzlRETrVTk0/xTao0enenta2PllutbGsFJEq7bOcnwvQnX6vOBGbjg1dqciyB2DWup5bbb5N6tGO3SWVOpN+5O7v9BGA+tVPJU1MlRM9z5JHK97nLuqqq7qqnyAAAAAZvoxgNdqFnFFZKdXRUyvR1VOjd0jj36fWvUn/AEA23wb6Iy5teG5Zf6VUsVFJ+4tenRUSp5vkp9a+hSwCipYKKljpqaNscUacrWonYeRgmL23D8bpbHaoWxQU8aM2amyLsm257oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIw8YuhrMnsk2W45SK670bFfLGzrmYnSqentT2dpJ4+VXTxVVNJTTt5opGq1yd6AU3SMdG9WParXNXZUXsPySW4z9F5MOvK5fY6VVs1dJtUcqdEMq9vod9vpI0gAAANj8PupVw0zz2mu0Ez/cMypDXQp1SRqvX6U609adprgAXEY7daa92SkutJJHJDVRNlYrHI5NlTdOk9AhZwIasNildgN6rXNaiK6gRyb8ydrN/N2eZfMTTAAAAAAAAAAACIfhCNO0qrTRagUSNSSlVKWrY1nSsar5LlVO5y7fzvMQjLeNRrFDk2D3iwz06VDK2lfDyL27p2L2L5yp7MbDXYzk9wsVxiWKpop3RPavmXoX1psvrA8gAAAAAAAAAAAAAAAAAAAAAAAAA5aiuXZE3UA1FcuyJupIjhz4a7xnro73kfjbZY9uaNFbtJUL2bfJb5+tezvMi4TOHmS/zU+XZdSq2gaqSUtLI3987Uc5O7uT1qTnoaWCipY6amjbHFGnK1qJ1IB4OA4VYMLsUNoslvgpoWbKvIxE3d3+kyQAAAAABjeUZ7hOLqrchyuzWyRP/VVFYxsnqZvzL7AMkBpu68Tuilvc5n+2CVT29aU9FO/6+REX2njfldaNc23vhd9u/wB73bfaBv0GmLTxRaJXByMXL1pHqvQlTQTsT2oxUT2mwsa1AwbJVY2wZdZLjI/4MUFbG6T+hvzfUBkoAAAAD4V1JT1tK+mqomyRPTZzVQinxLcL9vuVPPk2BU7KStYzmmoU6I5tutU+S76l+slmFRFRUVEVF7FApwuVDVW6tmoq2CSCoherJI5G7OaqdaKh1if3Flw/0+W2+bKMYpmR3qBiukjamyVDU7F8/cvq9EB6ymmpKmSmqI3xSxuVr2PTZWqi7Kip2KB8QAAAAAtc4eNv/IZhe3V7zU/3EKoyzXg7yeHIdCrBC3kSW2wJRPaj918hVRN07OjYDcYAAAAAAAAAAAb9OwAAAAAABgvEFt/5Ecy36veif7imdGn+L7KIMb0Nv8b/ABbpblTuomNV+yosnk7onb0Kq+oCscAAAAAAMy0n0+vOoGRxW23QvSFHJ4+bl6GIvZ6VA+OmWBX7Pr/FarLTOciuRJZnIvJGi969/mLBdDNAMT09tcU0tK2uvDlR8lXKnlIvyU7k8yfWZFoppfZdPMdgpKSlYlRy+W/bp37d17V85sUDhqI1qNaiIidSIcgAAFAAHjZblWOYnbvfDJL3QWqmVdmvqp2xo5e5N+tfMhrqp4l9EoGuV+cU7lb2R0k71X0bMUDbwNDz8Wui8citbd7nKifnMt0my+3Y+lHxY6K1EiMkv9dTIv50ttm2T+i1QN6A15YdcNJL25raDP7HzO6m1FR7nVfVJy9JnlDWUldTNqaGqgqoHpu2SGRHtd6FToA+4AABURUVFRFRexQANU686LY1qXZ3unpGQXaKPanqomoj29yedPMpXTqdgV9wHIZbVeadzURypFMieRIid3n8xbYa51u0ssuouOT0lXTM908u8ciJ5SL2bL2KBVaDLNUMFvGA5RPZbrC5OVVWGXl2bI3frT9qGJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGxuHLCH5/qzaLI6mdPSMk901iIu37ixUV26+fob6y0yhpYaKjipKZnJDE1GMb3IhEvwduEyUtkumb1KI19XJ7lp0VvSsbetUXzu3T+aS6AAAAAAAAAAAD411VDRUctXUO5IYmq57u5EKxOKHUao1B1LrJoq19RaqF7qei3TZFai9LtvOqexEJgca+pf+xmnUlmttc6C8XXeBjWp0pEqeW7fs2To9KoV0uVXOVV61A4AAAAAfWjp5auqipoI3SSyvRjGtTdXKq7IiFmHC1pRb9PMBpJZWxz3euYk9VNy9TlT4CeZvV7V7SNnA7pJUZDfkzq506Jb6CTlpFe1FSSVOtdvN1Ivfv3E9WojWo1qIiJ1IgHIAAAAAAAAAAAAAAAAAAABQACAAD5TVFPD+/TxR9G/lvRPtNd5TrnpjjUr4rrk1MySN6xuZGvO5FTzJ0gbJBpN/FPos3ryWf1UUq/Yh+U4qdFV/9paj+oTf5QN3A01RcTmjdXUMhiyhWueuyLJTvYnrVU6DY+MZhjeS0jquzXekqomu5VVsrev2ge8Dhqo5qOaqKi9SocgAAAAUIAAPlNUU8P79PFH0b+W9E+0D6gwjMNWNPsTlfFe8nt8EjGc6sSZrnbehF338xhT+KfRZq9OSz+qilX7EA3YDSKcVWiq/+0tT/UJv8p6Fn4k9HrpUeIp8rijdtvvURuiRfW7YDbwPJtGS4/dqOKrt16t9TDKm7HR1DF39inqRyRyN5o5GvTvau4H6AAAAAAAAAAAAAAAAAAAAAAAB4Gf4pbMzxessN2iSSnqY1Z0/mqqdfpQqw1Xw+rwXOrljlW5Zfc0q+Km5dklj38l3s+vctuI2cbOks2X4q7KbPTNkuVqjV7mMaiOfEnS5PP3p6POBX0DlyK1yovWhwAAAHq4lfbhjWR0N8tc6wVdHM2WN6d6di+ZepfSWqaP5nQZ3gNsyCgqFm8fC3x26bK2T85q+dF3T1FSxKvgG1N958lqMFutc5lDcN5qJipuiTonS3zbom/8ANXvAnaAAAAAAAAAABBLwgWnsdmySgzS3Ubo6W4/+b1T0XdFmRN0X1pun81CdprLiZwj/AG80nulqZI1k8Ma1ECq3feRqbtTzdKbesCrQH7njdDM+J6KjmOVqoqbKiofgAAAAAAAAAAAAAAAAAAAAAAEjuDrRGTOrwmU3+lX3gopNo2vToqZU7P1U7e9ejsU03pRh9XnWd23HKVyx+6ZU8bLy7pFHv5TvZ9exafgGKWzDMYpLDaYWx09NGjOjtVE6wPZoaWnoqWOmpo2xxRt5WtROpD7AAAD8TyxQQPnnkZHFG1XPe5dkaidaqvcB+zR+uvEphOmrp7VRuTIMij3atFTSIkcDv/eydKNX+Sm7u9E6zRfEvxVXG6VVbiem1QtHbGqsNRdmLtLUdipEv5jP5XWvZsnXE2R7pHue9yuc5d1VV6VUDbupPEdqpm75Yp78+0W9+6JR2zeBm3c5yLzu/nKqeY1HNLJNIsksjpHqu6ucu6qfgAAAAOWOcxyOa5WqnUqLscADaumfEDqhgT44rfkM1woGL/8AsbiqzxbdybrzMT9VUJjaFcT+HahSw2e9tbjl+fs1sU0m9PO7ujkXbZV+S7buRVK5Dlqq1yOaqoqdSoBcuCDfCVxK19suVHg2oVwdU2uZWw0Fzndu+ld1NZI5euNepHL0t9HVOQAAACoioqKiKi9ikIOOrSCO3V66gWChWOmmVG3JrE3TnXqk27O5fUveTfPMyuzUuQ47X2WsjjfBWQOhej28ybOTZegCnoGWatYhUYPn90xydyyNppl8TIrdvGRr8F3s+tFMTAAAAbF0V1eybSy5yVNkWKop5lRZqWbfkf5026l85roAS3/LfyP+I1q/rUn4D8t/I/4jWr+tyfgRIAEt/wAt/I/4jWr+tyfgepiHGXfr3ldos02F2yKOurYaZ8jKp6q1HvRqqm6dabkNDJNLfjMxf53pf71oFugAAAADHtSshkxLAL7k0VM2pktlDLVNhc7ZHqxqqiKvYhD/APLfyP8AiNav63J+BKTiJ+IrNfmao+4pVIBLf8t/I/4jWr+tyfgPy38j/iNav63J+BEgAS3/AC38j/iNav63J+A/LfyP+I1q/rcn4ESABLf8t/I/4jWr+tSfgaM1p1dyfVO6Mqr2scFPCqrBSw78jPP09Kr5zXYAAAAActarnI1E3VeoDINPcUuea5XR4/aolfPUvRFdtujG9rl8yFmGh+llm05xqno6WBrqrl3lkVPKVy9ar5zW3BZpFLhmMNyW8UzY7pc40crHtRXRxr0tbv2d6+f0EkAAAABQppjiZ14s+ktnSipWxXHJ6yNXUtHzeTE3pTxsu3Sjd+pOt23Z0qgZpqhqfhmm9tbW5XdmUvOirDAxOeaZU7GsTpX09XeqELdaOLXM8oqZbfhKvxm0Iqo2ViotZKne5/Uz0N6U+UpobNcqv2Z5FU3/ACS4zV9fUO3dJIvQ1OxrU6mtTsROg8UDvXq73a91z6+83OtuVW/4U9VO6V6+lzlVTogAAAAMgwrNcswu4e7sWyC4Wmbfyvc8yoyTzOb8FyeZUUx8ATA0k4zrhBNDb9SrRHVwKqNW529iMkb53xfBd/N5fQpMLEcksWW2GnvuOXOnuVuqE3jmhdunnRU62uTtRdlQp9Ni6G6vZTpPkPu+yz+Pt87k93W6Vy+JqGp2/wAl6djk6U86booWpgxnTLN7FqFh1Fk+PVHjaWpbs9i/DhkT4Ub07HIv7FToVDJgAAA1DxNaT23UbB6rlSOnutIxZaWfl3XmRPgrt2L1L/0Kz7rQVVruM9vrYXQ1EEixyMcmytci7KhccqIqKioiovYpBXj30wbZ77T51Z7esdHWKkNc5q9HjfzXbdm6Jt6k7wIogAAAAAAAAAAAAAAAAAAAAAAAAAAdyyW+pu14o7ZRxLLUVc7IImJ+c5yoiJ7VOmbz4JsMflWs9LVv2bTWeNax7lbuivToYnp3VV/mgT40jxCiwjA7ZYaOBYVggY2VFXdXPROlfWvSZaAAAAAAAAAAPjXVUNFRy1dQ7khiarnu7kQ+xqDi3zv/AGH0ductO9qV1xatFTeVs5r3p8JE8zUcvqAg1xQagTZ/qlX1TKx1RbaJy01FumycjV6VT0rv6kQ1WcuVXOVyruq9ZwAAAA97AMYr8wy2349bY3Pnq5UYiom6Nb+c5fMibqeCTd8H1pylJaqzUCua1ZarempGPj6WxovlPRV73Jt6G+cCSWleIW7CMKt9httOsDIImo9qu3VXbdKr51MpAAAAAAAAAAAAAAAI38dWoGYYDjmNT4je5rVLWVU7J3RMY5Xo1rFRPKRe9eoid+UZrT/Hyv8Aoov8pIrwlP8Aurh//GVP3GEHgNr/AJRmtP8AHyv+ii/yj8ozWn+Plf8ARRf5TVAA2v8AlGa0/wAfK/6KL/KWE6B3q55Fo3i17vNU6ruFZQMkqJnIiK9269KomyFT5L628SdrwrQXFrDjknuq+U1C2KVmyo2N6Ku/Mvd6OsCXOaZrjGG2tbnkd3pqGlR3Lzvcm+/cidar5kImat8Y1RI6SgwC2pEjJFRK+q38tvZtH+K+oi3muY5FmN2luV/uc1XK96uRrneQzfsa3qRDHwMzzfVLPczqpJ8hya4VSPTbxSSckaJ3cjdk+ow1VVetVU4AAAADuWu53G11KVNurqmkmTqkhlcxyetFOmAN56dcUGpuLupaavufv3b4XJvDVbc/InYkiJv7dyXej3Edg2fsbTST+9N1dIjG0U69Lt+1rupyfX5kK0T6QTSwTMmhkfHIxyOa5q7K1U6lRQLko3skbzRva9O9q7n6Ug9wrcRdTR10OL5jVLLHM5GwVcjute5y9/cvb6eubVHV09XSMqqeVr4Xt5kci9GwH3Q8LLsux3E7ctwv90p6KmR3Kr5HoiIprTXjX7F9O7RJFBOldeZFVkNLGvSi/KVexu/b9pX5qVqDkme3iSvvlfJIxXq+Ona5Uij37k7/AD9YEoNXeMRGukt+A0HM+OVU93T7oxzU6tmda+vYjTnOrGoGZ1Uk1+yauna9OXxTH+LjRvdyt2RfXuYQAOVc5etyr6VOAAARVTqAA+9HWVdHO2ekqpoJWLu18citci+ZUNw6X8SOouFPjp5Lh770HjUfJBV9LlTtRH9aevc0uALKtHeJPBs+RlJUTe812fIjGUdQvw9/ku6nfb5jdkb2SN5o3tene1dymyKSSKRskb3Me1d2qi7Ki95KvhX4jqu018GMZpWOmpJnIyGtld0tVehEev7fb3gTqB8aKqgraWOpppGyRSJzNci9h9gAAAAAAAAAAAAAAAAAAAHxrqWGto5aSobzwytVr296KfYAVfcUWnU2n2plZBFROp7XXOdUUW67ojVXpbv5l+pUNUFj/GXpo3NtOprhb6B1Rd7enjonNd08rU6W7du6bp6diuF7Va5WuTZUXZUA4AAA9DHLvW2G+0V4ts6wVdHMyaKRPzXNXdDzwBbPo3mdFnmn1ryGjmWV08DfHoqbKyT85vqXdPUZiQb4AdSPe28VmDXSucylqd6iijVN08Z0I5PsX2k5AAAAAAAAABw5Ec1WuRFRetFOQBV3xU4hLh2s95pVpvc9PXSLXU7ezlkVVXb+dzdBqsm94RPDJKqw2rNINnOpJfc06I3pSN3Uqr+siJ6yEIAAAAAAAAAAAAAAAAAAAADKdKcVmzTUCz43C5We7KhrZHom/IxOly+pEUCYXAHp0lqxqfNqzlWpuHkRRvj6WRJ1Kir39fR5iVp52NWqCyWKjtVO1jY6WFsTeRvKmyJt1HogAAAIe8ems0lGx2lmN1SsmlYj73PG7ZWscm7adF86bOd5lRO1UJE66ah0OmGm9wyqrj8dNHtDRwb/AL9UP35G+joVV8yKVXX66199vVbebpUvqa6tnfPPK9el73Luq+1QOiAAAAAAAAAAAAAFg/A5q67NcOdht8qvGXyyRN8S97t3VNKmzWr51Z0NVe5W+cr4Mx0YzWr091LsuVUrnctJUJ7pjav77A7yZGetqr69lAtnB8aGqp66igraSVs1PURtlikb1PY5N0VPMqKh9gAAAiB4RDBVmtFrzmkY3np3+5KlGt2XxbulrlXzO6P5xCYtf13xWky/S2+WipZzPfSPWB3yJNvJd6l2KpKiJ8FRJBIitfG5WuRetFQD5gAAAAAAAGSaW/GZi/zvS/3rTGzJNLfjMxf53pf71oFugAAAADAuIn4is1+Zqj7ilUha3xE/EVmvzNUfcUqkAAAAAAAAAAAAba4WNPJs+1OpI5qJ1TbKBzair2XZNkXyWr6V6du5FNSlivBBp9Fi+l1NfqqjWK5XdPdKyKvXE5PITbs6NvWqgb9oaWGio4qSnbyQxNRrG9yIfYAAFAAwDXrUu16WafVeQ1yskrHosNupVXpqKhUXlT9VOty9iJ3qhV5l+RXjLMkrchv1Y+suNbKsk0ru/sRE7ERNkROxENrcY+pT9QdW6umo6hX2Sxq6hoWtdu17kX91lT9ZybIvyWtNJgAAAAAAAAAAAAAG5+EvVufTDUWGKvqH/wCzd2c2nuMar5MSquzJ0Tvaq9Pe1V8xZfG9skbZGKjmuRHNVO1FKaSx3gh1ElzbSSK13KpfNdbC9KOVz13V8KIninf0fJ/mgb7AAAw7WTDKPPNPbrj1XB4188Dkg6duWXbyXepdl9RmIApxu9FUW261Vuq4liqKWZ0MrF62uaqoqe1Dqm6uNDFExbXO5JGqOhucbK9qomyIr90cn9Jqr6zSoAAAAAAAAAAAAAAAAAAAAAAAAAnv4PbEILbp3XZRNEvuy5VStjcvRtCxOVE/pcykDKaF9RURwRtVz5HI1qJ1qq9RbLoxZGY5pXjdlYjUWkoI43qjduZyJ0r613UDLwAAAAAAAAAAK6+OTPH5Rqf7xxM8XTWZqxORr90dIvSq+pNk9pPTUa+xYzg15v006QtoaSSfm7fJTfo71KlshudTer7XXeskWSorKh88jl7XOcqr9oHQAAAAAe/p5jlXlua2rHqNF8ZW1LIlcib8jVXynepN19RbJiNkpccxq32OiYxkFFTsgYjW7Js1NkIY8AOm6XG61mcXShc+mp19z0ciu2RH9CuXb2J7ScYAAAAAAAAAAAAAAAAESPCU/wC6uH/8ZU/cYQeJw+Ep/wB1cP8A+MqfuMIPAAAAAAAAAADlGuXqavsA4B+uR/yXew4Vrk60VPUBwAAAAA5Y5zHI5qqip0oqEhsK4nb7YdMpsXlo1nr2tVsVY6RV506kRyeb69iPAA719u1fe7pPcrnUyVFTO7me967r/wD8OiAAAAAHKNcvU1fYc8j/AJLvYB+Qcqip1oqHAAAADlqq1d0XZTgATh4HNY23G2uwW/y71tOnNSTvequlj6uVfOn2KnnJblQ2nmSVmJZpashonL42iqWSq1F252ovlNXzKm6estmxW80+QY7QXqlcx0NZAyZnK7dNnJugHpgAAAAAAAAAAAAAAAAAAAAPjXUsNbRy0lQ3nhlarXt70UrE4pNP5sB1TrqeOjdT26uctTR7runKq9KepfqVC0Ejpx1afR5LpjJklHRuluNlXx7ntX/1HU9NvRs7+aBXkAAAAAyDTrI6nE83tGQ0irz0VUyVzUXbnai+U31punrLZsYu9PfsfobvTOY6KrhbM3ldumzk3Qp5J/8AADmcF402nx2eVfd9sn5GtVVXeJU3avm7U9QEmQAAAAAAAAABguvOK0uYaV32z1DN5H0j1gd8iRE8lfUuxVLURPgnkhkarXxuVrkXrRULk3Ijmq1yIqL1opVtxRYtJiWtl/oXU/iIqmdayFvYrJfK6PNurk9QGsQAAAAAAAAAAAAAAAAAAJaeDpxJ1VlF5zGalR8NHF7ihkcm6I9/lO28+yN9pEssi4HsYkx3RCiqJoFifdpFrt1X4aO6Gr/RRoG9gAAAAEHPCO5i6ryuw4PTTbwW+nWuqmNXoWaRVaxFTvaxqqn/APYRKM418ySTLNZcrvr3ueya5Ssg5utIY18XGn9BrTBwAAAAAAAAAAAAAAAALKOCHK5co0DtkVVKslTZppLa9yr08rNnR+xj2p6jeBD7waVerrRmtsc9do56Sdjf1mytcv8AYaTBAAADhyI5Fa5EVF60Uql4grIuP6x5NQbbMdXyTs2bsnLIvOmyebm29Ra2V8eEKti0utVNcGRIyKrtcW7kT4Tmuci/VygRuAAAAAAAAMk0t+MzF/nel/vWmNmSaW/GZi/zvS/3rQLdAAAAAGBcRPxFZr8zVH3FKpC1viJ+IrNfmao+4pVIAAAAAAAAAAAGRaaY9NleeWbH4Gqq1tWyN6onwWb7uX1NRVLaMftzLTZKO2MVqtpomxoqJsmyeYgNwA4pT3zVarvFZGskNqo1czuSV67NXf0NcWDgAAAU1txMZqmBaL3+9xyrHWywe46JUXp8dL5LVTztRXO/mmySFnhJclqfd+L4hHM5KfxT7jNHv0OdusbF9SJJ7QIduVXOVyruqrupwAAAAAAAAAAAAAAACQvAZllTY9ZUsfupYqK9wLHIxdtnSR7uYq+pX+0j0ZHplWzW7UPH6yBX88dwh6GuRquRXoit3Xq3RVTfzgW6g+Fvdz0FO/lVvNE1dlXfboQ+4AAAQ58I/jSJQY7ljXN5vHuont26dlbzIu/81faQtLH+OjH33vQysqo4Vkda5mVe+/wE5kaq+xylcAAAAAAAAAAAAAAAAAAAAAAAAAGwOHixOyHWTG6JE8iOtZUSbt5k5Y15ulPOqInrLV2ojWo1qIiJ1IhAzwddiWp1Hut/e1FjpKJYGord/Keu/X2bcqe0noAAAAAAAAAAAEYfCDZhBa9OKTGYJV923OpTnanRtC1OZV9vKnrICm+OODMJMm1lmoW7Np7RA2maxHbpzr5Tl9e7U9RocAAAB9KWGSoqY6eJqukkcjGtTrVVXZEPmbZ4TsSly3Wm0RJTLPBb3e7pk6kRGKm39pUX1AWB6BYlR4XpTY7NSs2kbStfUO+XKvS53rVVM8OGojWo1qIiJ1IhyAAAAAAAAAAAAAAAABEjwlP+6uH/APGVP3GEHicPhKf91cP/AOMqfuMIPAAAAAAAybT/AAfI85vDLZj9A+okcqI569DGfrO7PtO1pPgd11AyiG0W6N3i90WeVE6GN3+1ewsk0V0vsunuPQUtJSxtqOXy3bdO/buvavnA0xpbwdYzb46euzivnu1QrEc+kgcsMTHdyqnlO9qeg3xjGlWnWOUywWrDrKxFXdXyUbJH/wBJyKv1mZgDx34tjD28r8cs7m9y0Uap9hhGfaD6ZZfTTpU4tb6OqfHyMqKOJKdzV7HeRtuvp3NngCsziB0LvGmtc+ppfG1lp36JFb5Uadiu26FTzmmi3zNcYtuVWKotVxgjkZKxWorm77bpsVYavYjJg+oV2xx71kZTTL4l6ptzRr0tX2Lt6UAxIAAAAAANn8O+lFx1SzBtDGkkVtptn1s6J8Fu/Q1P5S9Po2VQPG0t0vy/Ue6Oocbtr5msTeWof5MUaed3f5k3Ul7pfwe4lbYqatzOqqLxULGiyUzHLDEx/d5PSu3p6e4kJgOH2TCsep7LZKKKmghaieQ3rXtVV691MhAw3GtLdPMdpvEWvD7LG3ffmfRxvf8A0nIq/We0/FcXezkfjdnc35K0Map909gAagznhy0rymmqOfHIbfVy7q2oov3FWOXt2b0L6FRSE+vmhd900rpJ4uevtO+7Z0Zs5ifykT7U+os3PFzDG7bk9mmttygjlZI1URXN323AqBBsTiGwCbTjUyusKxubTPRKilVe2J2+3sVFT1GuwAAAFhnADkDrxo7NRTORZLbWOpk3fuqt2RydHYmztvUV5kq/B0Xl8ee3ixK1VZPSe6EXm6EVvQvR60AnaAAAAAAAAAAAAAAAAAAAAAHQyK2x3mxVtql5fF1cLoncybpsqbLuh3wBURqTjlRiWdXjHqhF5qKqfGxV/OZv5LvW3ZTHiVHhBcCisuVWzL6CkWOmuTVgqH77oszfKRfSqKv9EiuAAAA3xwQ5lJi+scFA/Z1NeIlpXNV2yc/W1fvJ6zQ56GOXOost/t93pXqyeiqY543J2K1yKn2AXEA8TAbu2/4XaL0yXxza2kZOj9tuZHJvue2AAAAAAAAAIQeEbxmWHI7FlzYFSKohWhfJ2K5vlNT2K4m+aF46cblv+h1VVQwrI+0ztrd0X4LUXlcv9FygVwgAAAAAAAAAAAAAAAAADsW6mkrK+npIW88k0jY2N71VdkQtz09s6Y9g9msaR+LSho44OXffblTYqt0ip0qtU8WgVqua67U3MnenjWqpbeAAAA8fOLt7w4VfL5uie99uqKpP/lxud+w9gxzU/H6nK9O8gxqjnigqLpb5qSOSVV5Gq9qt3XbddukCo2aR0sz5Xqque5XKq96n4JKs4MNU3K7e64uxEcqJvVy9Kd/REfpeC7VLbovOKr/9VN/pARoBJVvBfqoq9N2xVv8A9XN/pH6/Iu1R/TOK/wBam/0gI0Akv+Rdqj+mcV/rU3+kPyLtUf0ziv8AWpv9ICNAJMfkW6o/prFf61N/pHH5FuqP6ZxX+tTf6QEaASX/ACLtUf0ziv8AWpv9IfkXao/pnFf61N/pARoBJf8AIt1R/TOK/wBam/0h+Rbqj+mcV/rU3+kBGgEl/wAi7VL9M4p/Wpv9ILwXao7dF5xX+tTf6QHueDYqnNzfK6LfyZLbFLt52y7f4ycpGvhH0DyvSbKrvesjuVpqGVlD7ljjo5HvVF8Y1268zWpt5JJQAAABDjwlFqp20uIXljNp3yVMEju9ESJWp6vK9pMcif4SZiLgmKydrblK32x/9AILgAAAAAAAGSaW/GZi/wA70v8AetMbMk0t+MzF/nel/vWgW6AAAAAMC4ifiKzX5mqPuKVSFrfET8RWa/M1R9xSqQAAAAAAAAAAAJ6eDltK0umd9ukkSI+suaNY/bpVjGJ+1ziUhqHg8tFPaeHvGHRR8slZDJUyr8pXSvVF9myeo28AAAArW44b1VXfiHvMFQvkWyCCigTuYjEk+9I5fWWUkIuInhu1My/VvIMrssVsqaGvlbLEi1CskREa1qNVFTr6OxdgIiAkXDwc6tPp2Sunx2NzuuN1a/mb6do9vrOfyONWv4Rjn9df/pgRzBIz8jjVr+EY5/XX/wCmPyONWv4Rjn9df/pgRzBIxeDjVr+EY5/XX/6YXg41b7KjG/66/wD0wI5gkWnBxq3/ANvjf9df/pj8jjVv/t8b/rr/APTAjoCRicHGrXbUY5/XX/6Y/I41a/hGOf11/wDpgRzBIz8jjVr+EY5/XX/6Y/I41a/hGOf11/8ApgRzO7YnIy90D122bUxqu/6yG/8A8jfVr+E45/XX/wCmenaeC/Uzx8E9VfMUia2RrnMWpncvKipv1RbdXnAnnQxeJoYIdtvFxtbt3bJsfYAAAAMA4joW1GhGaROTfe0TqnpRu6fWiFUxbBr6m+iuXp32mdP7KlT4AAAAAAAAAAAAAAAAAAAAAAAAFg3g97J726PVdxexOe5XB8rXK3ZeVqciJv3btX2kkjX3DhQx2/QvDqZkaMVLXE56bbbucnM5faqmwQAAAAAAAAB0chuLLRY6y6SIispYXSuRV2TZE7zvGouLvJv9mtC7+5Gor6+nWjYqu2VqybN3TvXpArczW7Pv2X3e9PTZa6tlqOXf4KOeqonq32PHAAAAATf8HXh0lNj12zKfZq1U3uaFqt6XManSqL+sqp6iELGq5yNam6quyIWqcOeNQ4to5jluZTrDOtFHJUtVd95VTdy+1VA2GAAAAAAAAAAAAAAAAAAIkeEp/wB1cP8A+MqfuMIPE4fCU/7q4f8A8ZU/cYQeAAAActRXORE61ODJtK7J/tHqNj9lWNZI6u4QxytTtj5k5/7O4E9eDHTSHD9OKe63C3eKu1yRKh73LuvI5N2pt2bJt69zfp8aGlhoqOKkpmckMTUYxvciH2AAAAAABBjwjWNrSZjYcmjp0ZHW0z6Vz07XRqipv6nr7Cc5FLwksSLp9i8/ay6SMT1xKv8AhAgoAAAAA5a1XORrU3VehELPOE/BG4NpDbIJWMSur2JWVS8mzke9Pgqvbsmyeor10Rx9mUarY5ZZWq6GeujWVqJ1xtXmcn9Fqlr9DSw0VHFSU7eSGJqNY3uRAPsAAAAAAACF/hI7A2ObGMma5Oabx1I9Nvko1zen1uIbk8fCRRIumOOTdrbwrfUsL/wQgcAAAAkj4PF22uVUzvs8y+x8f4kbiRng9V/9PM3zNUffjAsMAAAAAAAAAAAAAAAAAAAAAAABpvjIxT/ajQu8uaqJName74k23VVZ1on81XJ6yssuJyG2svFjrbXKrUZVQuidzJumypt1FR2a2l9hy+72V68y0NbLT823wkY9URfXtuB44AAAACyHgcyebItEKSnnnWWS0SrQ7KnwWt6Wp/RVpvchF4OPJZYr/fsSdOqRTxpWsi26Fc3yXL7FaTdAAAAAAAAAGK6vWtb3pfkloR3KtZb5YUXbfbmbt1GVHDkRzVa5EVF60UCmyoidBPJC9FR7HK1yL2Kh8zMNabZJaNWMooXw+JRlzncxidjXPVzfqVDDwAAAAAAAAAAAAAAAANvcHtnS98QWN0rno1sT5ahVVN/3uF7k+tELOiuLgLajuIi2qqfBoqpU+icn7Sx0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEU/CSfF5jHzo/+6UlZv07ENPCP5HDLT43jLOR0kcslW5UduqJyo1EVOzrUCGQAAAAAAABkmlvxmYv870v960xsyTS34zMX+d6X+9aBboAAAAAwLiJ+IrNfmao+4pVIWt8RPxFZr8zVH3FKpAAAAAAAAAAAAta4dIkh0KwuNqdVng39Kt3Uz4wfQFNtFcPTutMH3UM4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAN+nYDCNe/iYy75qm+6VPFqPEtd6G0aJZS+tl8X4+3SxRdHwnq3ZE9alVwAAAAAAAAAAAAAAAAAAAAAAPTxS3rd8otdqb0LWVkVOn896N/aeYbJ4Y7G/INc8WoI4VlVlalQqdyRNWRV/sAWg2C3ttNlo7axyObTRNjRUTZOjzHeAAAAAAAAAAETPCPXymZheP4+yRfdUte6oe3+Q1ip9rkJZlf8A4RG4zTaxUFsWXmhprXHI1nyXPcu/1NQCM4AAAADK9ILIuRanY7aPErNHPcIklYi9caORX/2UUtnoaWGio4qSnbyQxNRrG9yIV3cBdjpbxrm2asiV7KG3yzs80m7Wp9SqWLgAAAAAAAAAAAAAAAAAABEjwlP+6uH/APGVP3GEHicPhKf91cP/AOMqfuMIPAAAAN6cDNnprvxA233VH4xlHS1FSidzkYrUX2uNFkkfB4tRdcap/alnmT2vj/ACwcAAAAAAAAiz4SH4r8d+ef8AkvJTEWfCQ/Ffjvzz/wAl4EDQAAAAG/8AgGpWVPEHSSPYjvc9vqZU3TfZeXl3/tFjJXp4PRqLrxOq9lmqFT+nGWFgAAAAAAAARd8I8m+lFh815T+6eQJJ7+Ed+KixfPCf3TyBAAAACRng9fj5l+Zqj70ZHMkX4PZf/TzL57PUfejAsNAAAAAAAAAAAAAAAAAAAAAAAAK1+NnGf9m9c65zXI9lyp46xFRuyIq7tVPT5P1llBDfwkGNolJjmVtcm6zPonpt09LUcnT/ADXAQvAAAAAbp4Lsj/2c16tL1aisr4paJyKu3w27p/aahZeVDacXFlo1Ax+6SOVsdLcoJXqnyWyNVfq3Lc6GqhraOKrp3c8MrUcx3eigfYAAAAAAAAAAVw8d1lprPr3VOpY+RldQwVLunrcqK1fuGhSWvhHrC+DK8eyNIVRlXTSUqyb9axq1UT+2pEoAAAAAAAAAAAAAAAADfvAQu3ENQJ30NV/dqWNlbnAnO2HiMszXORvjaaqZ0r1/uD1/YWRgAAAPzI9kbVfI5rGtTdVcuyIfo13xLK9ugmZuic5j22uRUc1dlTbZQM399rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKcLV1SpstTMv89QLOdbNb8P0+tUzHXamqborP3Omp5Ekk83Qi9Hr2K5tS8wuOc5dV3+4uXnmXZjObdGN7E/8AHeY0rnL1uVfSpwAAAAAAAAAMk0t+MzF/nel/vWmNmSaW/GZi/wA70v8AetAt0AAAAAYFxE/EVmvzNUfcUqkLW+In4is1+Zqj7ilUgAAAAAAAAAAAWw6B9Oi2IL/8Kg+6ZuYLw+rzaI4a7vtEC/2EM6AAADhFVd902OJJGRpvI9rE73LsforO4sr1f6TiFy2lS71scMdW3xcUc72sa1YmKibb7doFkrrra2uVrrlRoqdaLO38Tj32tX6Tovp2/iU+Prqx71e+rnc5V3VVkXpOPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4j32tX6Tovp2/iU9+66r+EzfSKPddV/CZvpFAuE99rV+k6L6dv4nkZVnWJYxb0r71fqClp1XlRzp29ftKkvddV/CZvpFPm+WWRd3yPcvncqgSJ4sdfv/ACiSLjeOPkZYYZd5Hqm3ulUXoVEXpRvb0+YjmAAAAAAAAAAAAAAAAAAAAAAACQXAFS+6OIKnm239zW2pl9G7UZ/jI+koPB0250uq11uaKvLT2x0a9Ha96bfdAnwAAAAAAAAAABV5xXZC/I9c8gqXTrM2mlbSMVU22SNqIqepdy0MqO1ZnSp1Rymdq7tfd6pW+jxrtgMYAAAAATQ8G9jyOpMlydXJuk0dG1OXp6Gq5en+chMgjT4PCgnpNHrhUSx8rKu5vljX5SI1GKvtapJYAAAAAAAAAAAAAAAAAAAIkeEp/wB1cP8A+MqfuMIPE4fCU/7q4f8A8ZU/cYQeAAAASU8Hh8dVav8A8Jl+80jWSV8Hf8dNd81SfeaBYGAAAAAAAARZ8JD8V+O/PP8AyXkpiLPhIfivx355/wCS8CBoAAAACR3g8vj3qPmWo+/EWFFevg8vj3qPmWo+/EWFAAAAAAAAARe8I78VFi+eE/unkCCe/hHfiosXzwn908gQAAAAkV4Pj4+3/NFR95hHUkV4Pj4+3/NFR95gFhwAAAAAAAAAAAAAAAAAAAAAAABoTjrx5970Mq6uOFZHWqdlXvv8FOZGKvscpvswfX6hfc9FcvoY4/GSTWqZGN73cu6fWgFT4OXIrXKi9aHAAAActcrXI5q7Ki7opbNojWzXLSLFrhUP55qi2QyPd3qrdypgtN4W6ttbw/YbIj0crLc2Jdl6uRzmf4QNlgAAAAAAAAACKvhIqZH6cY1V/nRXVzPU6JV/woQRLCvCDWx9dotBVtVUShuEcrujfdHeR/iK9QAAAAAAAAAAAAAAAAM94erm60604rVsRVVbhHF0Lt0P8hfvFrZULp3WNt2fY/cHLs2muVPK5V7myNVfsLeWqjmo5qoqL1KgHIAAGB8QzPGaG5nHtvzWeoT+wpnh4meWlL7hl2syxeNSspXwqzfbm3TbYCoIHZutJJQXOqoZm8stPK6J6dytXZfsOsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMk0t+MzF/nel/vWmNmSaW/GZi/wA70v8AetAt0AAAAAYFxE/EVmvzNUfcUqkLW+In4is1+Zqj7ilUgAAAAAAAAAAAWpcMlQlVoDhcqLvta44/6G7f2GxjQPAffn3jQumonzLItqqZaVE2+CiuV6J7Hm/gAAAFa3HHSJS8SOQyNTZKiOll/wDx40X60UspK8/CEUiQ67R1DWqiVFqgcq7dbkVzfsRAI5gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE1fBpUzfe7NaxWorlko42rt1bJMq/ahConL4NiPbC8sl+VcIW+yN34gSzAAAAAAAAAAHjZzdPeXELrdvG+K9yUz5efbfl2TrKi7xVur7tV1r3czqiZ8rl71cqr+0tX15dy6NZa7utcy/2Sp0AAAAAAtC4SrVT2vh/xVYY+R9VSe6JV73Oe5d/YptYwPh4YkehmFsRNtrPTp/YQzwAAAAAAAAAAAAAAAAAAAIkeEp/3Vw//AIyp+4wg8Th8JT/urh//ABlT9xhB4AAABJXwd/x013zVJ95pGokr4O/46a75qk+80CwMAAAAAAAAiz4SH4r8d+ef+S8lMRZ8JD8V+O/PP/JeBA0AAAABI7weXx71HzLUffiLCivXweXx71HzLUffiLCgAAAAAAAAIveEd+KixfPCf3TyBBPfwjvxUWL54T+6eQIAAAASK8Hx8fb/AJoqPvMI6kivB8fH2/5oqPvMAsOAAAAAAAAAAAAAAAAAAAAAAAAPhcKSnr6GaiqmeMgnYrJG96L1ofcAU7ZFSe4L9X0PT/5vUyRdP8lyp+w6Bk+rEKQaoZTC34LLvVIno8a7YxgAAABYb4P+6Pr9FH0rmqnuGukhRVXfdFVX/wCIryJ8+DlXfSa9J3XdU/8A82gSfAAAAAAAAAAGquLenbUcOuYNc1HK2ljkTdOrlmjd+wq8LUuJuPxmgOaN7rXI72bL+wqtAAAAAAAAAAAAAAAAA/UbuR6O7l3LZNEbymQaSYxd+dHPqbdE+TZ2+z+XykX17lTJYJ4PjIEumkdZapJE8ba65YkarunkcnOi7d26uT1ASUAAAAAVS8QtlksOsuT0T+p9fJUMXbbdsi86fe29RgJLfwiuHy0+SWjNIKTlp6mL3FNI1OhXt3c3fz7K72IRIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGSaW/GZi/zvS/3rTGzJNLfjMxf53pf71oFugAAAADAuIn4is1+Zqj7ilUha3xE/EVmvzNUfcUqkAAAAAAAAAAACaPg38kRKLI8Uc1N1mZWsXfp6W8q9H81CY5WrwU5QmM650CPajo7nC+iVFdsiK7ZWr6d27essqAAAAQ68I/jKrbsey1jkXad9E9qN6URW8yLv3eSvtJimquKrDZM00avFDBstTSxLVQN5d1c9nSjU7t9tvWBV4Dl7VY5WuTZUXZUOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATu8G43/0c5M7bruzU3/+Un4kESeHg3dv/Jnknf77p/csAlQAAAAAAAAAAMG4gF20SzFe60T/AHVKoC17iD+I/Mvmeo+4pVCAAAAAAWwaBJtoriCd1pgT+yhnBhOgvxMYjt+iofumbAAAAAAAAAAAAAAAAAAABEjwlP8Aurh//GVP3GEHicPhKf8AdXD/APjKn7jCDwAAACSvg7/jprvmqT7zSNRJXwd/x013zVJ95oFgYAAAAAAABFnwkPxX4788/wDJeSmIs+Eh+K/Hfnn/AJLwIGgAAAAJHeDy+Peo+Zaj78RYUV6+Dy+Peo+Zaj78RYUAAAAAAAABF7wjvxUWL54T+6eQIJ7+Ed+KixfPCf3TyBAAAACRPg+V218VO+0VCfWwjsSI8H18fv8A9pqPtYBYgAAAAAAAAAAAAAAAAAAAAAAAAAAKltaG8ureVp/8VqF9r1MQMy1v+N3Ktv0nN94w0AAABPbwcK76U3/zXlf7lhAknr4OD4qb/wDPK/3MYEowAAAAAAAAABgPEWiO0JzZF/QtR9xSqUtc4h/iMzT5mqPuKVRgAAAAAAAAAAAAAAAACQHA5nLsW1WS0SMR9Peo/EbK/lRsidLV9nMnrQj+d2w3Kps96orrRSrFU0c7J4np+a5qoqL7UAuLBiOkGY0OdYDbMgop1m8fA1Zt02Vsm3lNXzou6eoy4AAANbcR+CN1A0wuFm8c2KVjVmhc5nNs9vS36/qKurtb6q13Kot9bE6Gop5HRyMcmyo5F2UuOVEVFRURUXsUhdxvaLPWtfneM2523J/+oRx9PPt+eid6J1+b0AQ4By5FauypspwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADJNLfjMxf53pf71pjZkmlvxmYv870v960C3QAAAABgXET8RWa/M1R9xSqQtb4ifiKzX5mqPuKVSAAAAAAAAAAAB3sfuVRZr5Q3akkWOoo6hk8Tk7HNcip9hbVpxfYsmwazX6GdJ211Iybm7fKTfp7lKhycfg+tQUrsfrMEq+VJqFyz073SdKxOX4KJ5nb+1AJagAAfGupYa2jlpKhvPDK1Wvb3op9gBWDxSadVGAamVrI6F9Pa697qijXfdNlXym7+ZfqVDUpaVxB6T23U/Ep6KREiuMbealn23Vj0To9XYvmUrQzTGbvieQ1djvVI+mrKWRWSMcnsVF7UXrRQPEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACd3g3Hf+jnJm79V2au3/yk/AgiTl8GxJvheWRfJuELvbG78AJZgAAAAAAAAADBuIBN9EsxTvtE/wB1SqAti15bzaNZa3vtcyf2Sp0AAAAAAtg0CXfRXEF77TAv9lDODA+Hh6SaGYW9F33s9Ov9hDPAAAAAAAAAAAAAAAAAAAAiR4Sn/dXD/wDjKn7jCDxOHwlP+6uH/wDGVP3GEHgAAAElfB3/AB013zVJ95pGokr4O/46a75qk+80CwMAAAAAAAAiz4SH4r8d+ef+S8lMRZ8JD8V+O/PP/JeBA0AAAABI7weXx71HzLUffiLCivXweXx71HzLUffiLCgAAAAAAAAIveEd+KixfPCf3TyBBPfwjvxUWL54T+6eQIAAAASI8H18fv8A9pqPtYR3JEeD6+P3/wC01H2sAsQAAAAAAAAAAAAAAAAAAAAAAAAAAFS+ti76uZUv/wAUnT+2ph5lmsT+fVjK1/8AjFSnslchiYAAACe3g4k20ovq994Vf/8AJhAkn14Odu2kt4X5V2cv9hqASeAAAAAAAAAAGA8Rao3QnNlX9C1H3FKpS1Libk8XoDmju+1yN9uyftKrQAAAAAAAAAAAAAAAAAAAlZwFapNs1+mwW9XBYqGtVZaFrk8lJu1u/ZunSnnRe8nYioqboqKi9qFN9tram310NbSSvhnhekkb2rsrXIu6KhZZwuau2/UfCKeGd0cF6oWNiq4ObrVE+Gnmd+KdgG5AAAPjXUsFbSyU1TG2SKROVzVTrQ+wAgvxR8N1Vaq+bJcJpFlpZnK+Wijb0tVeleRP2ezuIpTwywSvimjfHIxytc1ybKip1oqFycjGSN5ZGNenc5NzTOr3DngufxuqG0vvXc3yK91bTps52/YqdSp6QKzwb31F4XNSsZWqqrZb/fy3wucqSU+zZORO1WKu/sVTSl1tVytVStNc6Cpo5k6454nMd7FQDpgAAAAAByiKvUiqBwDu2u03S6z+57bbqusl+RBC56+xENpYnw3auZA2OZmLzUFNI3mbNWPSNNv1el31AagP3DFLNI2OKNz3uXZrWpuqqTQwLgspWR09VmGSvncqo6Sko4+RET5KvXdV9SISJwLR/TvCJGzY9jdJBO1nL46RPGybfrO3X6wIB6Y8OupGco2ohta2uh8YjHVFduzbzoz4S+xE85uCp4I7jDb5JGZvDPUtZu1jaJWo5e7pcTWjjjjbyxxtYnc1Nj9AVC59itzwzKavHrsxG1VM7ZVTqci9KKh4JJDwhcEcet9NIxjWrJaYebZNt1Rz+kjeAAAAAAAAAMk0t+MzF/nel/vWmNmSaW/GZi/zvS/3rQLdAAAAAGBcRPxFZr8zVH3FKpC1viJ+IrNfmao+4pVIAAAAAAAAAAAAyvSfL6nBs9tmR07VkSmmTxsSO28ZGvwm+z60QxQAW94JlFty/G6W92uVskFRG1+7epN032PdIB8GGtb8TuSYbfqpVtVU/elV69ET162+hetPP6Se1FVQVtLHU00jZIpE5muRewD7AAAag4jdErLqlZFnjayjv1MxUpatrfhJ8h6drVX2dnbvt8AVFZ/hl/wm/TWi/wBBJSzxuVEXbdkid7XdqGOFsupWmuK57a56O+22Gd8katZIqdLF7HIvWi+cihqbwaXmiZ7swi8R3BFXpo6lOR6eh/UvoVE9IESQZFluEZXilVLT36x1tEscixq98aqxVTucnkr6lMeVFTrRUA4AAAAAAD9sjkeqNYxzlXqRE3A/AM2xHSjUTLJGssWJ3Gp5m86OdH4tqt7937IpuXAuDvNrrUxuye4U1kgVvM5rWrM/9XsRF9oEZERV6jMMC0yzjOatkGNY9WVrXdKzI3lianer3bJ9ZPDTzhY0zxiNZLhQPvdZv5M1U/mRE/U+Dv59jdtqttDa6OGkoKWKCGFiMjaxqJs1OpAIP4jwW5NcKFZ7/k1Ja5+bZII4Fl6O/m3T7DVOueiOQaXSNlq5krKF8nI2drOXbu3Tz7FoJp/jGtFHc+HzJpqiFrpaOKOeF/a1ySs/ZunrArHAAAAAAAAAAAAAAAAAAAAAAAAJq+DTqW+92a0auRHJJRyNTfr3SZF+xCFRKDwdNxdFqtdbYiLy1FsdIvT2sem33gJ8AAAAAAAAAADxs5tfv1iF1tPivG+66Z8XJvtzbp1FRd4pHUF2q6J7eV1PM+JydytVU/YXGlR2rMKU+qOUwtTZrLvVI30eNdsBjAAAAAC0nhTqm1fD1h0jXo5WUPil2Xq5Hubt9Rs8jh4Pi6Pr9F6mkci7UFxkhb079DkR/wDiJHgAAAAAAAAAAAAAAAAAABEjwlP+6uH/APGVP3GEHicPhKf91cP/AOMqfuMIPAAAAJK+Dv8AjprvmqT7zSNRJXwd/wAdNd81SfeaBYGAAAAAAAARZ8JD8V+O/PP/ACXkpiLPhIfivx355/5LwIGgAAAAJHeDy+Peo+Zaj78RYUV6+Dy+Peo+Zaj78RYUAAAAAAAABF7wjvxUWL54T+6eQIJ7+Ed+KixfPCf3TyBAAAACRHg+vj9/+01H2sI7kh/B+Ltr83z2qo/wgWIgAAAAAAAAAAAAAAAAAAAAAAAHxrqqGio5auofyQxNVz3dyIfYwnXi4SWrRrLbjFJ4uSC1zPY7udy9H1gVZ5lWtuWW3e4tdzNqq2aZF7+Z6r+08k5cqucqr1qcAAAALIeBqwus2hVBUvgWNblI+p5t/hpzORF9iIVvFrPDnTJSaFYZBsqK20wqqKnard1+tVAz8AAAAAAAAAAaq4t6htPw65g5zkarqWONN16+aaNv7SrwsK8INc30Oi0FI1FVK64RxO6dtkb5f+Er1AAAAAAAAAAAAAAAAAAAAZNpxml5wXJ6a+2aodHLE7y2b+TI3fpa7zGMgC0zQfVqyal43FVUs7WVzGolRA5fLY7bp3/8dJswqM07zS+4NkUF6sVY6CaNU5m7+RI35Lk7ULBdBeIXFdQ7bFSVs7bbfW7MfSSO+Gu3wmr2p9adoG7gcNVHNRzVRUXqVDkAAAOHIjmq1yIqL1op4WUYdjWTUbaS9Wekq4Wu5ka+JvX7D3gBpiu4YNGayeSaXGHNc9d1SKqfGiehGqmx5VTwjaNSruy33aDzR3By/eRTfgAjyvB7pCq9eQJ/9c3/ACH7j4QNH2ru6K+v8zq5P2MJBgDRVNwnaLw/CsdfMvfJcJP2KhkmNcP+k2PytloMSpHvY/na6pTxyov8/c2iAOlS2i00jEZS2yigaibIkcDWoiepDuNRGtRrURETqRDkAAAAA36dj4V1XT0VK+pqpWxxMTdzlUCAXhD1T/y1USdqWmJf7TiNZt/i7zejzzWatuVuVrqOjhZRQvau6Scm+7k/nOX2GoAAAAAAAAABkmlvxmYv870v960xsyTS34zMX+d6X+9aBboAAAAAwLiJ+IrNfmao+4pVIWt8RPxFZr8zVH3FKpAAAAAAAAAAAAAAD9Mc5j0exytci7oqdhLzhO4gpKeSDFcpqeZV2bDM93w/SvyvtIgn6je+ORskbla9q7tVF2VFAuQoqqCtpY6mmkbJFInM1yL2H2ILcMHEm6ySQ45mtSq0iqjY6xy9Df1+70+3vJvWq5UN0oYa2gqYqiCdiSRuY5F5mr1KB2wAAAAHXnoaKdFSajp5d+leeJF+1DXOUaC6V5JK+W54rS+Me9XufAninKq+duy7GzgBoqq4TtF5k8iyXCBe+O4SftVUOg/g/wBIHLujL8zzJXN/awkIAI9N4PtIU60v7vTXN/yHap+EjRqLbntt1m/XuDk+7sb7AGl6Phe0YpZmSx4w96sXdElq5HovpRyrubExjA8QxumdT2bHrdSxuXdeWmZuvr2MkAHyhp6eH95gij6NvIYifYfUAAAN+nYAau4sZWQ8PGYK9yJzUTWpuvWqysRPtNoqqIiqqoiJ2qRD49dTre7F48Gt72yzVMzXzua/4LWLvsqfrIn1gQjAAAAAAAAAAAAAAAAAAAAAAAAJBcAVV7n4gqeHfb3TbamL07NR/wDgI+myeGO+Px/XPFq+OVYlfWpTqu3WkrVjVP7YFp4AAAAAAAAAAFXnFdjz8c1zyCmdAsLamVtWxFXfdJGoqr613LQyv/wiNumh1ioLmsXLDU2uONr/AJTmOXf6nIBGcAAAABNDwb2Qo2kyXGFam6zR1jV5unparV6P5qEyCujgLvlLZ9c2Q1kisZXUEsDPPJu1yfUili4AAAAAAAAAAAAAAAAAAARI8JT/ALq4f/xlT9xhB4nD4Sn/AHVw/wD4yp+4wg8AAAAkr4O/46a75qk+80jUSV8Hf8dNd81SfeaBYGAAAAAAAARZ8JD8V+O/PP8AyXkpiLPhIfivx355/wCS8CBoAAAACR3g8vj3qPmWo+/EWFFevg8vj3qPmWo+/EWFAAAAAAAAARe8I78VFi+eE/unkCCe/hHfiosXzwn908gQAAAAkN4P34/mfNdT/hI8khOAB6N4gIWr+fbKlE9iL+wCxQAAAAAAAAAAAAAAAAAAAAAAAA0Fx3ZHJY9Dqijim8W671LKNU2+E3fnVPYxTfpBzwjOUuqcnseJRVKPipIVrJI06kc/yW+vZrvaBEoAAAAB6GOUD7pkFvtka7Pq6mOBvpc5Gp9pbzjttZZ7FRWuNUVlLC2JqomybImxVvw62aS+az4zSsVWpFXMqHLtvska8/2oiestXAAAAAAAAAAACKvhIqlGacY1SfnS3Vz/AFNiVP8AEhBElr4R6/PnyzHscSZVZSU0lUse3UsitRF/sKRKAAAAAAAAAAAAAAAAAAAAAAB9qOqqKOoZUUs0kMzF5mPY5Wuaveip1HxAEmtGuLLJsb8RbswjferfFF4tkrdmzN7lXsd9S+kmDpnq1hWf0kTrHeaeWpWLxktOruV8XeiovShVIdm319bbqptVQ1U1NOz4MkT1a5voVOlALjmqjmo5qoqL1KhyVsYFxQ6o4xHT0tVc2XqjhVESKsb5XKnZzpsvt3N5YlxqWKskYzI8antm70Rz4JPHNRvavYv1AS1BqGx8Sej94n8TS5SyN+2//nEToUX+nt0myLZk2P3Kjjq6K9W+aGRqOa5tSxej2gesDpe+1q/SdF9O38R77Wr9J0X07fxA7oOl77Wr9J0X07fxHvtav0nRfTt/EDug6Xvtav0nRfTt/E8y85vh9ngkmueUWWlbGiq5JK6Nq+xXAZBv07A0xe+J/Rq1SLHJkr6p6JvtS0z5UX1om31mrco42LNTSPZjuJ1Ne1HKjX1UqQoqd/RzKBLk6N1vFrtdHNV19fTwQwtV0jnyImyJ6yvLLOLHVS7Sv9662nskTnq5qQRo9zU7t37p9Rp/J8wyfJp3zX6+19wc5yvVJplVu69qN6k9SAWA6jcVGmuMReLtta++Vu/TDSt3aied/wAH69yJOsHEZnOfxz25lT71Wl0iubBA7y1avY5/Wqbd2xpdVVesAcuVXLuq7qcAAAAAAAAAADI9LlRNSsYVVRES70u6r/8A2tMcPrSzyU1TFUwvVkkT0exydaKi7ooFyTVRzUc1UVF6lQ5IWaP8X9NbrRT2vNbZUPfGqM91U+zkRnfyqqLv7TcUPFborI1FXIayNfkvt8qKn1bAbxBpL8qjRb+Ms/8AUZf8p1qviy0XgYqsvdwqHJ+bFb5N/wC0iJ9YGccRb2t0KzTmcjd7NUIm69a8ilUpJPiR4lnag2ufHscoaijtMvkySTqiSSN/VRVRN/SpGwAAAAAAAAAAAAAAAAAbQ0a1tzDTWvh9wVTqy2tciSUU71Vit36UavWz1dHmNXgCyjSXiY0/zeNkFbVtsdzfIjG0tU7ZHb/Jf8Fft8xuuGop5v3meKTo38h6L9hTaiqnUqoZzgWreoGE1EclhyOrijYnL4iV3jI+Xu2dvsno2AteBCHAONC50ka0+XY62s3Xf3RSy7Knm5Hf5jdWPcVmkFzggSovVTQVMmyPinpHojF/W+Dt6wN6AxjGdQMLySnWez5La6lqLts2qZv7Nz2vfa1fpOi+nb+IHdB0vfa1fpOi+nb+I99rV+k6L6dv4gd0HS99rV+k6L6dv4j32tX6Tovp2/iB3QeZVZBYKSPxlVfLZAz5UlWxqfWpr7JOITSSwSPjrcupJXsdyq2l/d1Rf5m4G1N+nYEbcr4xdNKCD/8AQqe63ibfbb3P4pm3pcqL9RqLM+NDLLhEsGO45QWnZ3RNLM6Zyp6PJRPrAnbJJHG3mkkaxO9y7Gv9SdY8BwSGdt4v9IlZHHzspo3+MkcvYnK3dSu7MtbtUMtYsN4y+4Op1dukELkhYnm2Ztv69zXssskr3Pke5znLuqqu6qoErtV+MS63ehktmG2ZtvY9Nn1lQ7meqdzWJ0J6VVfQRbvV0uF5uMtwudVLVVMq7vkkduqnSAAAAAAAAAAAAAAAAAAAAAAAAAA9PFLgtoye13Vqbuo6yKoT+Y9HfsPMAFxVguDbtZaO5MajW1MTZERF3Tp853jX3DhXR3DQvDqlkiPVbXE16777OanK5PaimwQAAAAAAAABEzwj1jpn4Xj+QMjX3VFXup3u/kOYq/a1CWZqLi7xn/aTQu/tRyI+gp1rGIrd1cseztk7l6AKxAAAAAGXaNXd9j1Uxq5Mm8S2K5QpI/uY5yNd/ZVS2lqo5qOaqKi9SoU1RPWORr033au6bFrHD9lVPl+kmP3aGRXzLRsZU79kqJs5PaigZ8AAAAAAAAAAAAAAAAAAMM1T0xw7U2hoqPL7fLWRUUjpKfxdQ+JWq5ERfgqm/UnWa/8AyT9FP4v1v/eM3+Y3mANGfkn6Kfxfrf8AvGb/ADD8k/RT+L9b/wB4zf5jeYA0Z+Sfop/F+t/7xm/zGV6Y6I6eacXyW84pap6WtlhWFz5Kp8vkKu6ps5V26jZAAAAAAAAAAGI6o6cYnqVZ6a05dQy1dLTT+6ImxzuiVr+VW77tVN+hV6DLgBoz8k/RT+L9b/3jN/mH5J+in8X63/vGb/MbzAGjPyT9FP4v1v8A3jN/mH5J+in8X63/ALxm/wAxvMAa10y0N0505yF9+xW01FLXvp3U6ySVckqcjlRVTZyqnW1Ok2UAAAAAAAAABGDwjTd9JrKvybui/wD+biAxZFxx4++96GV9THAsrrZI2q3RfgIjkRV9iqVugAAANwcHV9Swa/4/UPajmVCy0rt12/fI3NT69jT56+GXV1iy60XpibrQ1sVRt38j0dt9QFwIOhj1yZeLHRXSNGoyqhbK3lXdNlTfrO+AAAAAAAAAAAAAAAAAAAAAAfGuqoaKjlq6h3JDE1XPd3IhVJrrkzcu1Wv95icrqd9W6OnXffeNi8rV9e2/rLB+LDN/9idHbtUQOalZWxrSU/lbOa96bI5E8ybr6isJyq5yuVd1XrA4AAAAASj8HbYVqtSrpf5GosdHQrA3du/lPXfdF7FRG/WT1NBcC2JyY5orBX1NL4qe8zLWo5U6XMVOVnq5WovrN+gAAAAAAAABv07A4cqNRXOVEROtVAri47r1TXjXuqbSyc7KGhgpndHU5EVy/fNCmYa03OS76sZRXPm8cj7nO1j07WterW/UiGHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAABFVOo/bJZWLuyR7V70cqH4AHaZcriz4FfVN9Ezk/afv32uv6Trfp3fidIAd332uv6Trfp3ficLdboqbLcqxf/nu/E6YA+8lZVyfvlVO/wDWkVT5c7/lO9p+QAVVXrAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfpHOTqcqes+0dbWx/vdXUM/VkVDrgDupdrqnVcq36d34j32uv6Trfp3fidIAd332uv6Trfp3fifh9wr3/AA66pd6ZXL+06oA/bpZHLu6R6r3qp+VVV61VTgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABYN4Pe9++Wj1XbnvTnttwfE1qu3XlciPRdu7dy+wkkQN8HTe3w6kXawL0sqqFahPK6lYuy9Hn509hPIAAAAAAAAAdHIbcy72OstkiojKqF0TlVN02VO47wAp/zW0vsOX3eyvXdaGtlp+bb4SNeqIvr23PHN8ccGHyYzrLNXN2dT3eBtS16N2TnTyXJ6tmr6zQ4AAACb/g68xkqcfu2Gz7OWlm90wuV3S1jk6URP1kVfWQgNs8J2Wy4lrTaJkqVgguDvcMy9io9U2/tIntAs/Bw1Uc1HNVFRepUOQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxLWW1OvmlWTWdnw6y2zRN6N+lW9H1lS80bopXxuRUc1VRUXsUuUciOarXIiovWilUWvlgdjWr2SW3l5Y/d0k0SbbJyPXnRE9G+3qAwUAAAABZDwQ5g/KNGaWlqKtJam0P9xOYu27WtTyfT5Kp0+k3uVw8FOon+xeqMdrquVaG9ctM5Xv5Wxy7+Q761b607ix1qo5qOaqKi9SoByAAAAAAAAAAAAAAAAAABw5Ua1XOVEROtVOTWHEvn8Gn2mFfcnMjlqJ2rT08av5VWRydHn8/oRQId8cOoS5VqP7w0yNbS2fdj1ZJzI+Vete7oTo9akej7V1TNWVk1XUPdJLM9Xvc5d1VyruqnxAAAAe3gdgqsozG02CkT91rqqOBF+Sjl2V3oRN19R4hJjgCwqC96j1OSV8Svp7ZCrYOhdvHO7d/M37wE78YtUVix6gs1Pt4mip2QM2TZOVqbIeiAAAAAAAAAAMV1eui2TS/JLujeZaO3yzIm+2/K3frMqNC8dOSS2DQ6qpYZ1ifdp20WyJ8JqrzOT+i1QK5aiV088kz1VXPcrnKvaqnzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADZvDBk8mKa247XtqPERz1CUczl6lZL5HT5t1RfUWlNVHNRzVRUXqVCmymmfT1Ec8bla+NyOaqdip1FsujF7ZkeleN3pitVaugjkeiO35XKnSnqXdAMvAAAAAAAAAAEYfCDYfBdNOKTJoIl922ypTncnTvC5OVU9vKvqIClvGo1iiybBrzYZoEmbXUkkHL2+Um3R3KVLZDbKmy32utFZGsdRR1D4JGr2Oa5UX7AOgAAB9KWaSnqY6iJytkjcj2uTrRUXdFPmALXNActpM00psV5pn7yOpWsqG/IlToc31KimeEHOAHUhLddqzB7pXOZTVC+6KONW7osnQjk39i+0nGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhL4RHCahl6tecUtFtTyRpRVMrdtuZN3M3/tJv6CbRgWv+IUWbaU3uy1bf3RaZz6d//Zyt6Wu9qIBVID7V1NNRVk1JUMcyWF6xva5NlRyLsqHxAAAD9wyOilbIxytc1d0VF2VFLG+D3VqDPcIZarnWo6+25Ejmjd0K9iJ5L079/t3K4TJdN8zvGDZTS36zzrHNC7y2b+TIztavmX8FAtzBrbQ3VWy6kY1BWUs7W1aN2licvlNcnWi+c2SAAAAAAAAAAAAAAADxsuyO3Y1aJbhcJmMaxFVqKvWoDL8jt2M2iW43CdkbWNVURV23Ura4mNVqvUzMnSMld710SqylZv0O73fsTzJ5zIOJjWu4ZpdZ7Vb6l7KJqqx6tXrT5JoUAAAAAA+tJBLVVUVNCxz5JXoxjWpuqqq7IiFonDPgUeAaW222K+OWpmYk870ZsvO7pcm/Wvd6EQh/wSaZTZVn7MlrERlBaXI+PnZzJLN2J3dCdPpVCw5qI1qNaiIidSIByAAAAAAAAAAG/TsQg8I3k0s2R2LEWzqsVPCtc+PsRzvJavsRxN5yo1Fc5URE61Uq24ocpky3WzIK91R4+KmnWjhd2IyLyejzbo5fWBrEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJ7+D1y+C5ad12LzSr7sttUro2r07wvTmRf6XMhAg3nwTZm/FdZ6Skfs6lvEa0b2q7ZEevSxfTuip/OAslAAAAAAAAAAArs45MDfi+p3v5E9JKa8tWVytZsjZE6FT1psvtLEzUHFvgn+3Gjtzip2NWutzVrabyd3OexPgovnRXJ6wKxgcuRWuVqpsqdZwAAAHv6eZHV4lmtqyGiVfGUVSyVW77c7UXym+tN09ZbJiN7pckxq33yiex8FbTsnYrXbps5N0KfCbvg+tR0q7VWafVzmpLS71NI98nS6NV8piIvc5d/53mAl2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABw5Ec1WuRFRetFOQBAPjj0nqcbyb/AG3t1OjrbcpOWpcxuyRzdnR50T2p5yMZbbqth1tznCLhYLnTLPHPEqMRHbKj+xUXvRekq01FxO5YVltbj9zicyaneqNcqbI9nY5PT+IGOgAAAAMt0vz294BkcV2tE7kajk8dCrvJkanf5+5Sx3QnV2wal4/HPSVTGV8bUSene5EexfOn/jcq1PYxLJr3it5gu9huE1FVwORzXxr1+ZU6lTzKBcACKWg/FjaLvy2rUGRltrFTyaxEXxL17v5Hr6POShtVzoLrRQ1lvqoqiCZiSRuY9F5mr1L0AdwAAAAAAAAAxzO8zsGHWOa63m4U9PEzdE55ETd3cB2suyO3Y1aJbhcJmMaxFVqKvWpX7xJ63XDMLtPbbbUubSNVWOc1ejbuT8TqcQ+u1yzy5zUdqmlhtiKrUf1K9O5E7E+v0GjQOVVVXdelTgAAAAB6+HY/cspyShsVpp3T1dXKkbGp2d6r5kTpPMghfNIkbGq5VXZERCe/B7oSmKWiLLcmpeW8VjEfFC5OmCNelE8zl619SdgG69G8HtmA4FbbDb6XxLooU8e5elz5PznKveq7qZkAAAAAAAAAAAG/TsBguvOVUuH6V328VD+WRlI9IG/LkVPJT1rsVS1Er555JpHK58jlc5V61VSbXhE8zkprDasLg2a6rl90zqjulY2p0IqfrKi+ohCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADuWS4VNqvFHc6OVYqiknZPE9PzXNVFRfah0wBbXpHl9Fm+B2y/Uc6zLPAx0qqmyteqdKepegy0iJ4O3NpKqyXTCKlUc+kf7qp1V3SkbutETzO3X+cS7AAAAAAAAAHxrqWGto5aSobzwytVr296KfYAVd8UGn82AapV9KyjdT22tctTRbrunI5elEXzLv6lQ1WWL8a+mn+2enUl5ttC6e72redjmr0rEieW3bt3Tp9KIV0uRWuVF60A4AAA97AMnr8Py235DbZHMqKOVHpsuyOT85q+ZU3Q8EAW36V5fbs3wq33621Czsniar1Vuyo7bpRfOhlJAjgd1bqMevyYLc6hFt9fJzUiPciJHKvWm/n60Tv37yezVRzUc1UVF6lQDkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACP3Fxox/5QrJ772xkbbrRRqsSo1E5k7Wqvcv1EgQqIqKioiovYoFON0oKu2V81DXQSU9RA9WSRvTZzVTrRTqk/eLHh9gy6jmynF4GRXmFirLEnQlQ1OxfP3L6l80C7lRVVurZaOtgkgqIXqySORuzmqnWioB1gAAAABFVOozTT3VLOsEqmS43f6qljb0LA5eeJydqcq9CerZTCwBMfTLjLWGNtNnNmlkc6TpqqNd+Vv6iqn2qb5xfiK0iyF8cdHlcFPI9yNRla1adUVfO/ZPrKvzlFVOpVQC4SlyGwVbPGUt8tk7PlR1bHJ9Sn299rV+k6L6dv4lO7ZJGru2RyL5lPolXVomyVU/0igXBS3qzRMWSW7UEbE63OqWIifWa7yriD0mxt747hldNJIxytVlKizu3TzM3KvnzTP8AhyyO9LlU/Cqq9aqoExdUeMp80TqTA7Q+JzZF2rKxduZv6iL9qoRazTNMlzC4SVuQXaorXukWRGOdsxir8lqdCGPAAAAAAAH7hjdK9GtQQxulejWoSy4SuHR9/fTZpm1G6OysVJKKikbs6tXse5OyLzfnejrD0+DPQL3Q+l1Dy+jVKZipJaqOVv767snci/mp+anb19W280ERETZERETsQ/MbGRxtjjY1jGps1rU2RE7kQ/QAAAAAAAAAAADhyo1Fc5URE61U5NZcTOcf7B6T3S6tja+eaNaeBFdttI5Nmr5+ld/UBAjipy+XMdZ7zVLU+6KehkWhp3dnLGqou387m6TVZ+55HSzPleqq56q5VVd1VT8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbG4cs3fgGrNovbql0FI+T3NWKib/ALi9UR26ebod6i0yhqoa2jiq6Z/PDK1Hsd3opTc1Va5FTrQsZ4KtSG5jptBaK+udPdrWiU72ub0+Lankrv27pt60UDfwAAAAAAAAAA+NdSw1tHLSVDeeGVqte3vRSsTih05qNPtS6yGKifT2que6ooundEaq9Ld/Mq+xULQTT/FLpdR6iae1ro+WK60Uaz0kqpvu5qfB9C9Xr8wFY4PrVQSU1TJTzMcySNyse1ybKiouyop8gAAA+tHUS0lVFUwSOjliej2OauytVF3RULMOFrVeg1DwGkimdHBd6FiQVUPN1uRPhp5ndftTsKyjNtGM+rtPc4or3TI6Wna9G1UCO2SSPfp9adaAWxA8LBMotuYY1S3y1TNlgqI0fu1d0TdN9j3QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKiKioqIqL2KRz4mOHWizxFvWOxR0t622VUTZsv6/49afUSMAFQGX4vfMTvU9ov1vmo6uFytc16dDtl60XqVPOh4xaprJpHjOpdsSmutMyOdq+RUNbs9noXsIJ6ycOub4A6avho5LrZ/Gq2OeBu72t7FcxOnq7U6PQBpcH6e1zVVHIqKh+QAAAAAAAAAAAAAAAAB9aWCWpnZDCxz3vVGta1N1VV6kRDI9PsCybObqygx+2y1Cq5GvlVFSOPf5TupPR1k7OH7hqsWAupb3ensul6RiOVz2eTA/uYn7ev0dQGvOFvhjRvubLtRKNOVNpKS0yJ8JetHzf5Pb3ExmNaxiMY1GtamyIibIiHKIiJsiIiJ2IAAAAAAAAAAAAAABv07EEvCBahR3nJKDC7dWOkpbd/wCcVTETZEmVNkT1Juv85CZuo19gxnB7xfqioSnZRUj5udetNk7E7V8xU9mN+rsmye4X24yrLU1s7pXuXzr0J6k2T1AeQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABtvhX1CmwLU+jfLWuprbcHNp6vZN06V8lV9fR6FU1IfpjnMej2qqORd0VOwC5Chqoa2jiq6d3PDK1HMd3op9jQ/BtqW3N9O4aC4V7p7vb08TM1zdl5Wp0O37d02X2m+AAAAAAAAABw5Ec1WuRFRetFOQBAbjg0iqcdyB2c2um5rbcJNqtWN2SKVepdk7F7+/0kYC3nP8AFLZmeMVlhu0SSU9TGrOnsVU6yrbV7Brhp/m9fYK3mkZFIq08/Lsk0e/Q5PsXzooGHgAAAAJJcG+t0uE3huJ36qVbFWyfuLnr0U8q/wCFfqX0qWAUVVBW0sdTTSNkikTma5F7Cm5qq1d0XZSZfBRrb46qjwjKLi5snLtQySdPjdvzVX5SJ7UAmYAioqboqKi9qAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+ZI45G8skbXp3OTc/QA0bq9wzYFnXjKyjg947rJIr31VMnQ9V+UzqX09C+ch9qpw5aiYO6SpS3Ld7d41WR1FG1XOVOxVj+Enq39JZmfmSOORvLJG16dzk3AptngmgmfDNE+ORi7Oa5qoqL50PmWv5zpLp9msjpchxujqZVZyeNaxGPRPM5uyp7TQeXcFdirJpJMbyWe1o56q2OePx7Wt7E7F+sCDgN/wCVcJmqVqlelrpaa8xo9WtWF/I5U79ndH1mJV3D1rLR7+NwK6PTvhRsv3VUDVoM2rNJdTqNVSqwHJotu11rm29vLsdF2nmctXZ2JXtF7loZf8oGLgzOi0q1JrXI2kwTJJ1X5FsmVPumQ2/h41lrU3iwO5xp3z8sX1OVFA1WERV6iTWC8Hec3WpiXJLjSWOBW8zkRqzPT+Tsmyb+tTfunvCfppjrFlvFNPf6vfofUybRon6ibIvr3AgRh+GZNltdHSWCz1da+SRI+ZjPIaq97l6E9akqtIODx+8dx1Ark5o5UX3BTqvK5vbzP617ujb0kvrNZLRZ6CChtlupaWngajY2RxNajU9SHoAeFiGIY7iVtS3WC1U9FTI7mRkbETZT3QAAAAAAAAAAAAAAAN+nYHlZde6TG8auF8rZGMgoqd871e7ZNmpuoEWPCEaiJS2mi0/olaslUqVVW9snSkaL5LVRO9yb/wA3zkIzJ9Ucrqs1zu65JVNVjqydz2R82/i2dTW+pNjGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADbHC5qLNp9qZRzTVrqa11zm09bsm6Iir0OVPMq+xVLOqGqhraOKrp3c8MrUcx3eilNzVVrkVOtCxDgn1SZmOAtx+7XBZb1aUSJWv6FfCieQ7ft7l86ecCQ4AAAAAAAAAAGi+LjSOn1Cw1a23Ubffyh3fBKi7bpt0sXzL9uym9AqIqKioiovYoFN9wo6igrZaOrhfDPC9WSRvTZzXIuyoqHXJjcb2iypVyZ5jNuciK3e4sj6efb/wBYid6J1+b0EOlRUVUXrQDgAAD70FXUUNZFV0sr4ZonI9j2Ls5qou6Ki9inwAFgPCfr/T5fbocZyWoZFeoGI1r3Lsk7U6N08/ehJdFRU3RUVF7UKcrRcay1XGC4W+okp6mB6PjkYuytVCfnCtr9R5lbosfyCZkF4hajeldklROjdv7e4CSICKipuioqL2oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADfp2Ab9OxCrjz1VZUSx4DZ6xzmdElejU222Xob616fUneSl1gzW24Hglyv1wqvELDC7xKIm7nSfmtRO9V2Qqty+/XDJskrr7dJ1mq6yZ0sjl8/UieZE2T1AeSAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZlo7nFbp/ndvyClR0kUUiNqIUdsksar5SftTzohhoAt8wbJ7dl2OUt7tkrZIKiNr929Sbpue4Qa4DtV0td3fgV9uLmUlRu+3I/pRJO1m/Zv1p6/MTlRUVN0VFRe1AAAAAAAAAAAA69xoqa4UUtHVxNlhlarXtVOtFK4eKfR2qwLKam62uheyx1MquY1OlIFVer9Vezu6u4smPDzbFrTltiqLRdqWOeGZitVHt360AqDBtriK0du2mOSPRIpJrNUPVaWo232/kOXv7u9PWalAAAAdu0XGttVxhuFvqJKepgej45I12VqodQAWA8K3EJR5hSQ41ks0dNeo28sblXZs6J2t8/ehJdFRU3RUVF7UKb6CsqaCriq6SaSGaJyPZIxytc1U6lRU6lJm8N/FJ7qgpcYzhW+6+ZscFcq7Nkb1bO7nfUvmAmGD40VVBW0sdTTSNkikTma5F7D7AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKqIm6qiInaoA1zrVq7jmmFn92XORs9Q7oipmO8uRe5P/HQY3r3xAYxp1aJYKWZtfe37sipGLsrV+U5exu//AEK9dQszvucZFPer7WOnnlcvK3fyI2/JanYgE+dGeJvE8/r47ZWwtslwkXlZBNLzI9y9jXdG/wBS+Y3zG9kjeaN7XJ3tXcprikfFI2SN7muau6Ki7KikjNAuJ6/4ZMy15Skt4tKpskiu3miXvVfz09PT516gLCgYzp7nOO5xYIrxYbjBUwv6HI13S13yVTrRfMpkwAAAAAAAAAAAAAAAAA4cqNRXOVEROtVOd+nY0PxgaswYFg77bba1G3y4IsUMbenlaqdL17tvt2AjTxsaoy5ZnUmM0DkZb7U9Y5VZJzJLKnQvm8nq9O/cR1P3PK+aZ8sjnOe9yucrl3VVU/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdi21tTb66GtpJXwzwvR8b2LsrXIu6KhZdwvatUGo+C0zJnRwXiiYkNXDzdbkT4aeZ3WnrTsKyTNdGs9r9Pc3or5So6WBr0bUwc2ySx79KelOtALYwY/gOWWnMsbpL3aaiOWGojR+zV323TqMgAAAAAAAAAAADHtQMPsubY3VWO90kdRTzsVvlJ0tXsVF7FTrK2df8ASC96XZK+nqI5J7VO5Vo6vl6Hp8l3c5E9vWnmtHMc1Dwyx5zjVTYr7Rx1FPM3ZFcnSx3Y5F60VO8CooG09f8AR2+aX5E+GeOSotMz1WkrEb0OT5Lu5329adyasAAAActVWqiouyocACR3DpxL3fCXxWPJ1luNm25Y5FVVkhXs3+U3608/UTtwnKrRltjgu1oq4aiGZiO3Y5FQqEM/0h1Zy3TW7JVWStc6lf0TUki7xvRetU7l86fWBayDTOhuvuJahWuOGSrSju7VRklLKuz1X5Sd6edDcrVRzUc1UVF6lQDkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxnUPOcdwawS3i/XGCmhZ0NRzul7vkonWq+ZAMgraqCipZKmpkbHFGnM5yr2EVuJXifttohnxrBpmVte5nLNWJ0xwqvWn8pyexO3uNO8QvEvfc8fLZ8eSW0WPblds791n71VfzUXuT1r2EeXKrl3Vd1A7V3uVbdrhNX3GplqamZ3NJJI7dzlOoAAAAGSYFm+SYRd2XLHrlNSytciuYi7sk27HN6lJv6HcVOPZY+ms+Uxss9z8Vssiu3inf8AyV7FXuX6yvw97BcXveW5HS2aw0clVWTvRGNb1Ina5y9iJ2qBbrSVEVVTR1MDuaKRqOaveh9TD9G8YueH6c2qwXi81V2raeL91mnXflVfzG9vI3qTfdfsTMAAAAAAAAAAAADfp2B8quoipaaSpndyxxtVzl7kA8XPsqtmG4zV366zNip6eNX9PaqJ1FXGsOdV+oOcV1/q0dHFJIqU8Cu3SKPfob6e1fOpuLjM1qkzS8riNjqlSyUMn7urV6J5U/Y37fQhGsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACQfB7rEuC5WyxXp/NZ653Ix737JTvVev8AVX7envLD6KqgraWOpppGyRSJzNci9hTc1Vau6LspNvgk1thrKNuBZLOja1nTRVMj+mZqJ8Bd/wA5PrT0KBLwBFRU3RUVF7UAAAAAAAAAAAAeBnmI2bM8eqbLeqSKop52K3Z6dS9/qK5eIXRS9aZ3uWWKOWqssjt4ajbdWIvUj/x7Szk8rJces+R0DqC80UVXTu6HMeiKip3KBT4CTPE1w11uHzVGRYfDJV2Z7lfJTNRXPp+3ye1zU9qefsjO5qtVUVNlQDgAAAAB2LfW1dvq46uhqJaeojXmZJG5WuaveioSp0G4r7ha5KOy5851RRtRsTa1jfKYne9qdfpT2ETgBb5iOXY7lduS4WC6U9bTKvKj43oqKp7hUhp/n2UYNcm1uP3OWnVHI50SrvHIqfKb1L6esmho1xbYzf8A3PbMzibY61ItnVKuV0Mr/T+bv5+jzgSfB1LVc6C6UUNZQVUVRDMxJI3Mei8zV6lO2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8ySRxt5pJGsTvcuwH6PhXVdPQ0r6mqlbHExN3Ocpp7V3iNwTAo3wNq0utzZIrHUVOu7m7d69TfWQv1i4g861E8dQy1rrbZ1kVzKOndtunYj39bvR0J5gJQa3cVuOYutTaMSYy9XLxezZmu2ihf517du5PahCTPs4yTN7u+5ZDcpaqVzlVrFXZke/Y1vUhjblVy7qu6nAAAAAAAANl6IaO5Nqheo4LfC6ntrHolTWvb5DG9qN+U7ze0DGtOsKvudZFBZbHSOmlkcnO9U8iNvynL2IWO8Pujdj0vx9rYom1F2nai1VW9vlOX5KdyJ2Ielo3pNjmmdo9x2qFsky/DqHJ5b/Oq9qmwwAAAAAAAAAAAADfp2A4VyIiqqoiJ2qRc4x9dWY7ZpsOxet2utWxW1E0a9MEa9C/zl6k9vcbG4mtWrXpxhVQiLHU3WrYsVLT8+yq5U+Eu3Ynb/ANStO+XWuvV1qLncZ3z1NQ9XyPcvWq/sA6b3Oe5XOVVVV3VT8gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADs22tqrdWw1tHPJBPC9HxyMXZzXIu6KinWAFhPCjrzBmlqisF+may807Uaq/9onUjkTz9vcvqJHlPmJ3+6YxkFJe7PVvpa2lkR8cjfN2Knai9qFlfDrrFaNT8XiesrILzTtRtZTK7pR3yk72r2KBtgAAAAAAAAAAAAB8a2lgraWSmqY2yRSJyuaqdhFbiV4YLddop8lwaFlFXtZzTUafvcy9rv5Ll9i9veSvCoioqKiKi9igU63y0XKyXKW3XSjmpKqJdnxStVrk/6ec6JaFrxotjOpdoe6oo2Q3WKNUgqokRr29yedPMpADV/SLLtNro6C70L5KN3TFVxtVWKi9SL8lfMv1ga8AAAAAAiqnUABnemerOcae1iTY/eJWQo1WrTS+XCqL/ACV6vSmykt9KOMDFrq2mt+a0slmqeRGvqmIssL39/R0t386bJ3kDQBb7iuWY9lFB7usd0p6yn5uVHseioq+Y9sqDxTLslxWsbV4/eay3ytej/wBykVGqqdW7epfWhIjTPjCym2VTI80o0u9MkfKskO0cm/ylTqVfRsBPQGpcA4h9MMvipo6W/wAdJXTKjXU1UninNcvYnN0L6UVTasNRTzfvM8UnRv5D0X7APqAAAAAAAAAAAAAAAAAAAAAAAAAAAPzJJHG3mkkaxO9y7GFZzqvgOFOczIcipKWRGc/i0ej3qnmanSoGbnymqKeD9+nij2Tfy3on2kRNQuNCghiqaTDbA+rkVVbFV1Tljaidjkb1r6F2Izaj6v57ntU6W+3yfxTmcnueBfFxcvcqJ1+vcCdOq3Ezp7hTHwUda2+XFkisdTUi8yN273/BT27+Yh/q1xHZ/nSy0kVa60WxZVfHBTOVH7diLJ1r6tjTCqq9aqpwB+pZHyvc+Ryuc5d1VV3VVPyAAAAAAAD9xRvkdysaqqeviGL33LLzBabDbpq2qmcjUaxOhu/a5epE86k5eG7hmt2HyxX7MIYrheI15oonJvFA7vai9a+dfVsBpXQLhbyHLJKa95fFNaLNJH42KJ6bSz926dbGr5+lfN1k5sIxW0YjYae0Wekip4IWo3ZjdkPcaiNajWoiInUiHIAAAAAAAAAAAABv07AN+nYw/V7OrPp/hNdfrtWJB4tipA1E3fJJ+a1qdqqehnuXWbC8dqb3equOnp4GK5VcvWvd6ytfiC1cvGqOVPq55JIbXTuVtFS79DG/Kd3uX6uoDGNTc3vGeZTU3u7zue6RypFHvu2Jm/Q1P296mLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyPT3Mb1hGS019slU6Gohd0pv5Mje1rk7UUxwAWkaBavWTU7Go6iCVsNyiajammc7ymO2+xexe02gVGac5pe8GyWnvdkqXRTROTmYq+TI3ta5O1CyPQLV+x6nY5HPTzNhuUTUbU0zneWx34L2L2gbQAAAAAAAAAAAAADyskx6z5HQuorxQxVcDuhzHtRUVO5fMeqAIW66cJC09NU33AahFd4xz326T4KN6/Id2ehejzoRIvtnudkuMlvutFPR1Ufwo5WK1yef0ecuJVEVFRURUXsUwHVHSTC9Q6GWK+2mJ9SsSshqWeS+JexUVOkCqUG+NaOGrMMJkfXWeCW72tZFaxWN/dm+lqdfq9hoqeKWCV8U0bo5GKrXNcmyovcoH4AAAAAAAByiqnUqoZng+qmf4ZURy49k1fStYnKkTn+Mj5e7lduhhYAlVhHGflduiSnybHqK7orumeKV0L0T0dKL9RujDOLjS+8RI28z1llqVds1k1Or2r5+Zu6J6yu0AW44rqBhmUUrqmyZJbKtjV2XlqWbp6t9zIoainm/eZ4pOjfyHov2FNzZHtVFa9zVTtRTLsW1Q1Bxd7X2LLbrR8reVrUnVzUTu5Xbp9QFtAK3cc4rNXrXKx1Zd6a7Na5FVtXTp5Sd3kcpsKh438hYiJXYNa5l7Vhq5I/qVHATgBEOw8bVple1L3h1XTN5vKWlnbKqN9DuXpM2puMLSGVEWT/aCDzSULV+69QJDA0RFxaaLvTyrzcY/1rdJ+xFPunFZoov8A7SVX/d03+UDeANHrxV6KJ/7SVX/d83+U+cnFjoqz4N+r5P1bdL+1EA3oCP0/F7o9Gi8lRe5v1KDb7XIYtknGph9O5yWDG7vWojehapI4UV381zugCVQITVXHBdlZtS4DRNd8qSucqexGp9pr3JuLHVe6SP8Ae+tpLQxX8yJTxcyondu5V6PUBYzJJHG3mkkaxO9y7Hl3bJcftNFLWXC82+nhiTd7pKhibe1SsHJdb9VcigSC65rc5IkXdGRPSJE/oIhgVVV1VXM6apqZppHLu50j1cqr6VAsmyzif0jsUUrWX91wqmt3ZFSQukRy93Mnkp7TTGX8bFQ6KanxnEWIrm7MqaudUVq9/I3r9pDlVVesAbTzzX7VHMGJDX5LPTUqLukFGnimovpTyvaprConmqJnTTyvkkeu7nOcqqq+dT5gAAAAAAAAAAiKvUbB0u0fzfUOsbHZbVIymVqvWqnRWR7J3L+d6gMBhiklejI2q5y9SJ2m+9HeGHOMvWluV+oZ7LZ5lRyOlbtNIxe1Gr8FPOvsUk1oPw1Y1gbqW8XVrLpd2sRyvmZ0RP8A5CdSenr85v8AaiNajWoiInUiAYTphpfiWn1qho7DbIopGMRssypu+V3ynKvSqmbgAAAAAAAAAAAAAG/TsA36djws4yq0YhYKi8Xiqip4IGK5Ve7bqOM5yuz4fYKi83irip4IGK5Ve7Yri4idZ7vqbfpI45JaeywvXxEG+3Pt1Od+xOwD88RWst21OyF6Nkkgs1O9Upqffbm/lu8/cnYakAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZFp/mN8wnI6e92KsdT1ETk3TfyZG9rXJ2oY6ALPeH3WzH9TrGxqTMpL1BGi1VJI5OZO9yL2tXvNtoqKm6KiovahTxjt7umP3WG6WmslpKqJd2yRu2XbtRe9F7ievC3xBW/MqOHHb/MylvEbdmo5eiXbtb3+jrT6wJJAIqKm6KiovagAAAAAAAAAAAAAAPzJHHI3lkja9O5ybmntWuHjBM9idK6ibbrg+RXurIE5Xrv2L2L69zcYArW1Z4a88wp0tXR0rrxbfHKyN8Df3XbsVWfhuaUqIJqeZ8M8T4pGLyuY9qorV7lRS5KSOORvLJG16dzk3Ne6naNYFqBTzLebHTpWui5I6uJvi5GL2Lu3ZV9C9AFVYJR6n8H+VWurfJhVUl4pkZzJFNtHJv8lF6l9exHbKcUyPF6x1JkFmrLdM1ys2mjVEVU69l6l9SgeKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7FBQ1lfUtpqKmmqJn/BjiYrnO9CJ0qbs054XtS8o9y1dwt3vHb5nJ+61Sbyci/nJGnT7dgNFoir1GwNMtH861Aq2RWOzypA5nP7qnRY4uXvRV+F6tybmmnCtpxisXjrrTPv1fv0T1K+Q30M6vbuvnN5Wy3UVtpIqWipo4YomIxiNaibInYBG/R3hMxXHfc9yy1/v5WrFu6CRvLFG/wAze3bz7+hCR9rttDbKOGkoaaKCGFiMY1rUTZqdSHbAAAAAAAAAAAAAAAAG/TsA36djHdQcyseEY5U3u+VsVNBC3fyl6XL2Iidaqpi+uerFi02x6SprKli1j2qkMLV3e5fMnaV36xaq5RqZfPd16q3pTReTT0rV8iNO/wA7vOB7XEHrNe9T78/mkkprPC9fc1Lzdadjn96/Z9ZqcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdi31lTQVkVXRzyQTxOR7JI3K1zVTqVFTqU64Amnw48U3j4KXGc6ViVXO2OGvVeVr29Wzu53n6l8xL+iqoK2ljqaaRskUiczXIvYU3NVWrui7KSH4deJW9YHJFZcj8bdLFtysVXby069iov5zU7utOzuAsQB4GCZbZcysFPeLLWw1MEzUXeN2+y9x74AAAAAAAAAAAAAAAAA8TKsTx7KKH3DfLXT1lPzcysfGioq+foPbAEadQuD/Br5UyVOOVM1gke3oaxVkj5u/lXs8yKhHXPOFjU3HGVFTb6OK90cKr+6U7kY/lT87ld+xVLIDhyI5qtciKi9aKBTxebJd7LU+5rtbauil235ZonMVU7+lOk89UVOsuFu+P2S7UUtHcbVRVMMreV7ZIGu3T1oaky7hc0kv0cr4rJLbKpzdmS0c6xo1e/k+D9QFaoJh5ZwTVkcUs+N5hFJyt3ZT1dOu7l7udv+U09lHDVq9YmSzLjLq6nibzPmpZmuRE9C7O+oDToPTvFgvdnn8TdLTW0cm2+00Dm9Hf0oearXJ1oqeoDgAAAAAAAAAAAAAAAAHKIq9SKp96SirKuZsNLSTzyOXZrY41cqr3bIB1wbKxPQnVbJmJLbMOr/Ec3K6SflhRvqeqL9RtvEeC/MrjTrNfsittnVF/emRPmcv3U+0CLR9aenqKmZsNPDJLI9dmtY1VVV8yIT7wTg8wO0VEc+RVVVfVa3pYsixMV3fs3ZdvMqqbxxHAMNxOlWmsOO26jYq7qrKdvMvr23AriwLh/wBUcwb46ixyakpUXZ09YvikRe7lXyvqJC4BwXW6GKmqswyCSrkVUdLSUzFiaidrVd0qvpTYl7HHHG3ljjaxO5qbH6AwrA9K8Ewh3NjdgpqN/J4tX7cz3J53L0r6zNGojWo1qIiJ1IhyAAAAAAAAAAAAAAAAAA36dhv07Hwr6unoaWSqqpWxRRpu5zl26APuqoiKqqiInapoXiC4irHp5FUWy3NZX3h0apFG1/wHd7u5PtNZ8RPFS2GGpxvBOR9TzujmuCLzMa3q2b8pfP1J5yG90r6u5101dXVEtRUTOV8kkjlc5yr2qqgexn2ZX7N79Neb/WvqKiRV2TfyY0+S1OxDHQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM60l1TyzTa8+7rBXubC/onpnrvFKnnTsXzp0k9NCuILE9Q7bFTT1KUF6aqNfSSr5Tv5TV6lTzp69itE+9DWVVDVR1VHPJBPGvMySNytc1e9FTqAuQaqOajmqiovUqHJBjQPituFrlo7Jnz3VNE1GwsrWt8pid70Tr9KeztJoYtktkye3MuFjuENbTP6WyRuRUX0AeuAAAAAAAAAAAAAAAAAAAAAHDkRzVa5EVF60U5AHVkttukdzSUFK9e90LV/YYhlukeneUyPkvGK22V72cqvZA1jvTuib7+czkAaOquFLRadiomP1kLl/Ojr5EVPr2+ow3KODDCKtznWC9XW3eT5LZpGyoju/4KLt6yUYAhZJwPVi/vefwN/Wt6r/jQ6U/BBkSfvGdWp/69JI37FUnAAIJScEmbJ+95djzv1kmT/Ap8HcE+oW/k5Niyp55p0/5RPQAQJbwUai7eVkuKovmnqF/5J94+CXOl/fMrxtv6rpl/wCWhO8AQag4IspX9+zazM/Ugkd9ux34uB647J43UCl37m293+cmsAIj47wT2OB7XX3LK2sRH7ubTRtiRW93SjjP6HhK0Zp0/dLVc6pe+a4P/wAOyG+QBq/GtANJ8fkZJQYlRvex/OjqhPHKi+l+/QbCgs1nga1sFqoImt+CjKdjUT0bId4AfmOOONvLHG1idzU2P0AAAAAAAAAAAAAAAAAAAAAAb9OwAb9Ox8K6rp6KlfU1UrY4mJu5yqRk1/4prPjb32fCZWXK4tTy5mr+5Rr3KvavmT2oBu3U3U3E8AtU9bfblFE+ONXRxb7ukd2NRE6VUgXrvxEZTqGstrop5bbYudVSFjtnyp/LVOz+Snr3NW5nll/y+8TXW/3GasqJHK7yl8lm69TU6kQ8IDlyq5d1XdTgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGcaW6p5jpzc1q8cub443ptLTSeVFInnb2L502UwcAWJaFcTeM5stJaL4rLRd3tRipK/yZpP5Lupd+5dlJCRyRyN5o5GvTvau5TWxzmORzVVFTpQ3No/xGZ1gSxUM1Y+7WlJUc+Cofu9E7Ua9elOjsXdPQBZgDTmkvEPgufQtjbWNt1wdIjG0c67PXft7l9W5uGOSORvNHI16d7V3A/QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA36dgA36dgYXqVqZieBWyarvt0ggkZGrmRK7d0i/JRE6VXzIBmblRrVc5URE61U1nrJrRiOmlI1blWRz1r28zKSJyOkeneiJ9q9BFPWTi0yK/rPbsNidaqCWLxb5pER0i96tTqb6V39RGq53GuudY+suFXNVVEi7vllernO9KqBt3WbiIzbUFJrcyqfbLMsquZTwu8tzexHu61TbsTo9Jplyq5d1XdTgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfSCaWCZk0Mj45GKjmuauyoqdqKbt0k4lM5wpYqOuqXXe2+OR8jZnfuu3aiO7fX7TRwAs10n4h8DzyNsTa9lvuD5UjZSTryvXft8/q3NwxyRyN5o5GvTvau5TZFJJFI2SJ7mPau7XNXZUXvNyaU8R2oWDLHSvr1u9u8aj5IKtyq5U7USTrT17gWYg0BptxWacZRH4m8VEmP1+/RFUpvG70SJ0e3Y3pa7lQ3Sjhq6GqinhmYj43Mci7tXqUDtgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG/TsAA36dj8ySRxt5pJGsTvcuxqrUXiB01wqOpir722ouEKq1KSnb4yRzk7F2+D6V2A2s5Ua1XOVEROtVMH1I1Uw3BKOaW93enhnbEskcXNu6TzIidKr6CHGrfFtlmRrPQ4nTJY7fLF4tz3Kkkzu9U7G/X6SOl3utyu9Y6suldUVlQ5NlkmkV7tu7dQJU6ocZN4rYfcWDWplv766o8p6/qs6vWu/oIv5Rkl7ya6S3O+3Kpr6qVyudJM9XL09idiJ5k6DyQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABFVOozHAtTs5waqZPjWRVlG1vQsPNzxKncrHbp9RhwAl1p1xnXSkj9y5nYWVm67+6qV+yp5uRfxJFYDr9ppmENO2hv8MVZKqNWmmTxb2uXs2dtv6U6Crs5RVRd0VU9AFyUNRTzfvM8UnRv5D0X7D6lUeDavah4ZURyWPJayNjG8vipXeNZy/J2dvsno2N+6f8Z91pI1p8vx5lbuu/umlk5VTzcjv8wE3waewbiQ0pyiKnYzIo7fWS7NdBWtWHlcvZzO8lfUptekuVurI2yUlfS1DHfBdFM1yL6FRQO0AAAAAAAAAAAAAAAAAAAAAAAAAAAA36dgAAADfp2PlNUU8P79PFH0b+W9E+0wTNdZtNcPldFe8qoGTNbzLFA9Jn/0WbqBsA4cqNarnKiInWqkQs740bXDDUU2JY9PVyKqtiqal/imonY7bpVfQuxojMOJTVrImSwJkcltpZW8joaNiM3T9Zd3exUAsQzLPMQw+ibV5FfqGhicuzeeZvM70JvuvqI2aicZdpo21VFiNlfcJUc5kdVK5Yo0TsciKm6+jZCFNwuFdcal1TXVc9TO74UksiucvpVek6oG0tQ9fNTc2Z7nuGQzUtEi7pTUn7k31qnlL612NXyPfI9XvcrnOXdVVetT8gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADlFVOpVQ9fHsoyLHqhtRY71X26RruZHU87mdPqXpPHAG6cf4n9YbXK11Rkq3ONE28XVwtX627Lv6zbmLcbNSyKKDIcOY9Wt2fPS1O6uXv5XIn2kOgBY3ZOLbSCupY31txuNunVqK+Oaicuy927d0NhYlq9pzlL2ss+V22R7m8yMknbG70Kjl3RfMVRHKOcnUqp6wLj4a6in28TWU8u/QnJKi/Yp2Cn2yZLkFkkbJZ71cKB7XczXU9S+NUXv8lUM5oOIDWSi28Tn93ft/270m++igWkgrStPFFrHRT+MnyRlc3bbkqKdu39nYz62cbGawU8cdbitiqnNTZz2ulYrvP8JQJ3ghPDxw3RG7Taf0ar3suDk+pWH3bxwVP52BRJ6K5V/wAIE0QQxTjfk7cFanoq/wDofpON5e3B/wD8oCZgIZ/lvf8A8H//ACjheN93ZgzV/wDq/wDoBM0EL3ccE/5uBxr6a1U/wnyfxw1+3kafUyr57i5P8AE1QQaquN3Knb+5sKs0Xd4yeV/2KhguRcWGrdze5aO40dqar+ZEpYN9k7vLVwFj58pqinh/fp4o+jfy3on2lYVZxF6z1TeV+d3CNv8A7pkca+1rUUxDItQM3yJ6vvmV3m4KreVUnrJHpt3bKuwFpeT5/huN06T3nI7ZTMVdk5qlm/s3NcXPin0ZoXyMdkVRUPYu20FG9/N6F22+srWV71XdXOX0qfkCb2UcbFoppXsx3EqivajlRr6qZIUVO/ZOZTT+V8WOql2lf711tPZY1ermpBHzuRO7d+6fUaBAGW5dqXnmWyukyHKrnX8ycqsfMrWbfqt2b9RiaucvWqr6zgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//2Q==" alt="Efem Logo" class="header-logo">
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+    <div style="position:relative">
+      <button class="theme-btn" id="themeBtn" onclick="togglePicker()" title="Farbthema wechseln">🌑</button>
+      <div class="theme-picker" id="themePicker">
+        <button class="theme-dot active" id="dot-dark"  onclick="setTheme('dark')"  title="Dark"        style="background:#1a1a1a">🌑</button>
+        <button class="theme-dot"        id="dot-warm"  onclick="setTheme('warm')"  title="Warm Beige"  style="background:#faf7f2">🌿</button>
+        <button class="theme-dot"        id="dot-cool"  onclick="setTheme('cool')"  title="Cool Gray"   style="background:#f0f4f8">🔵</button>
+        <button class="theme-dot"        id="dot-soft"  onclick="setTheme('soft')"  title="Soft Cream"  style="background:#f8f4f0">🍊</button>
+      </div>
+    </div>
+    <button class="cart-btn" onclick="openCart()">🛒 Warenkorb <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>JETZT <span>BESTELLEN</span></h1>
+  <p>Mühlenstr. 35 · 49824 Emlichheim · Lieferung ab 16:30 Uhr</p>
+  <div class="pide-badge">🌯 Mo–Do: Pide Döner mit 3 Saucen nur €9,00!</div>
+</div>
+
+<nav class="cat-nav">
+  <button class="cat-tab active" onclick="filterCat('all',this)">Alle</button>
+  <button class="cat-tab" onclick="filterCat('kebap',this)">🌯 Kebap Rollen</button>
+  <button class="cat-tab" onclick="filterCat('teller',this)">🍽 Tellergerichte</button>
+  <button class="cat-tab" onclick="filterCat('fladenbrot',this)">🫓 Fladenbrot</button>
+  <button class="cat-tab" onclick="filterCat('pizza',this)">🍕 Pizza</button>
+  <button class="cat-tab" onclick="filterCat('veggie',this)">🥦 Veggie Pizza</button>
+  <button class="cat-tab" onclick="filterCat('taschen',this)">👜 Taschenpizza</button>
+  <button class="cat-tab" onclick="filterCat('schnecken',this)">🐌 Schnecken</button>
+  <button class="cat-tab" onclick="filterCat('pommbox',this)">🍟 Pomm-Box</button>
+  <button class="cat-tab" onclick="filterCat('pasta',this)">🍝 Pasta & Auflauf</button>
+  <button class="cat-tab" onclick="filterCat('salat',this)">🥗 Salat</button>
+  <button class="cat-tab" onclick="filterCat('snacks',this)">🍗 Snacks & Dips</button>
+  <button class="cat-tab" onclick="filterCat('kids',this)">🧒 Kids Menü</button>
+  <button class="cat-tab" onclick="filterCat('getraenke',this)">🥤 Getränke</button>
+</nav>
+
+<main class="main">
+  <div class="search-bar">
+    <span style="font-size:18px;color:var(--muted)">🔍</span>
+    <input type="text" id="searchInput" placeholder="Gericht suchen..." oninput="filterSearch(this.value)">
+  </div>
+  <div class="info-strip">
+    <div class="info-item">🕐 Mo–Mi: <strong>16:30–21:30</strong> · Do: <strong>11:30–14:00 & 16:30–21:30</strong> · Fr+Sa: <strong>12:00–22:00</strong> · So: <strong>12:00–21:00</strong></div>
+    <div class="info-item">🚚 Emlichheim: <strong>ab €15 + €2 Fahrt</strong> (ab €30 GRATIS)</div>
+    <div class="info-item">📦 Ringe/Hoogstede/Wilsum/Laar: <strong>ab €20 + €4</strong> (ab €45 GRATIS)</div>
+  </div>
+  <div id="menuContainer"></div>
+</main>
+
+<!-- CUSTOMIZER MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="overlayClick(event)">
+  <div class="modal" id="customModal">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <div class="modal-item-num" id="modalNum"></div>
+        <div class="modal-item-name" id="modalName"></div>
+        <div class="modal-item-price" id="modalPriceInfo"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <div class="modal-total">
+        <small>GESAMT</small>
+        <div class="modal-total-price" id="modalTotal">€0,00</div>
+      </div>
+      <button class="modal-add-btn" id="modalAddBtn" onclick="confirmAdd()">In den Warenkorb →</button>
+    </div>
+  </div>
+</div>
+
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+<div class="cart-panel" id="cartPanel">
+  <!-- FIXED HEADER -->
+  <div class="cart-header">
+    <h2>🛒 Warenkorb</h2>
+    <button class="close-btn" onclick="closeCart()">✕</button>
+  </div>
+
+  <!-- SCROLLABLE BODY: items + collapsible options -->
+  <div class="cart-scroll-body">
+    <div class="cart-items" id="cartItems"></div>
+
+    <!-- COLLAPSIBLE OPTIONS -->
+    <div class="cart-options-wrap" id="cartOptionsWrap">
+      <button class="cart-options-toggle" onclick="toggleCartOptions()" id="cartOptionsToggle">
+        <span id="cartOptionsToggleLabel">⚙️ Bestelldetails</span>
+        <span class="toggle-arrow" id="cartOptionsArrow">▲</span>
+      </button>
+      <div class="cart-options-body" id="cartOptionsBody">
+        <div class="cart-input-section">
+          <label>📍 Lieferadresse</label>
+          <input type="text" id="addressInput" placeholder="Straße, Hausnummer, PLZ Ort">
+        </div>
+        <div class="cart-input-section" style="padding-top:6px">
+          <label>⏱️ Gewünschte Lieferzeit / Abholzeit</label>
+          <div class="timing-btns">
+            <button class="timing-btn active" id="timingAsap" onclick="setTiming('asap')">⚡ Sofort</button>
+            <button class="timing-btn" id="timingCustom" onclick="setTiming('custom')">✏️ Eingabe</button>
+          </div>
+          <input type="text" id="timingCustomInput" style="display:none;margin-top:8px" placeholder="z.B. 18:30 oder nach 19:00 Uhr...">
+        </div>
+        <div class="cart-input-section" style="padding-top:6px;padding-bottom:14px">
+          <label>📝 Allgemeine Anmerkungen</label>
+          <textarea id="noteInput" rows="2" placeholder="z.B. Klingel defekt, bitte anrufen..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIXED FOOTER -->
+  <div class="cart-footer">
+    <div class="total-row"><span class="total-label">Gesamt</span><span class="total-price" id="totalPrice">€0,00</span></div>
+    <div class="delivery-notice">🛵 Lieferkosten werden separat zur Rechnung hinzugerechnet</div>
+    <a class="whatsapp-btn" href="#" onclick="sendWhatsApp(event)">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+       WHATSAPP BESTELLEN
+    </a>
+    <button class="clear-btn" onclick="clearCart()">Warenkorb leeren</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════ EXTRAS CATALOG ════════════
+const EXTRAS={
+  // 🥩 Fleisch (2,00 €)
+  kebap:      {label:'Extra Kebap',price:2.00,cat:'meat'},
+  haehnchen:  {label:'Extra Hähnchen',price:2.00,cat:'meat'},
+  sucuk:      {label:'Extra Sucuk',price:2.00,cat:'meat'},
+  salami:     {label:'Extra Salami',price:2.00,cat:'meat'},
+  schinken:   {label:'Extra Schinken',price:2.00,cat:'meat'},
+  thunfisch:  {label:'Extra Thunfisch',price:2.00,cat:'meat'},
+  bolognese:  {label:'Extra Bolognese',price:2.00,cat:'meat'},
+  // 🥦 Gemüse & Käse (1,00 €)
+  cheese:     {label:'Extra Käse',price:1.00,cat:'veg'},
+  hirtenkase: {label:'Extra Hirtenkäse',price:1.00,cat:'veg'},
+  mozzarella: {label:'Extra Mozzarella',price:1.00,cat:'veg'},
+  cheddar:    {label:'Extra Cheddar',price:1.00,cat:'veg'},
+  mushrooms:  {label:'Extra Pilze',price:1.00,cat:'veg'},
+  olives:     {label:'Extra Oliven',price:1.00,cat:'veg'},
+  onions:     {label:'Extra Zwiebeln',price:1.00,cat:'veg'},
+  paprika:    {label:'Extra Paprika',price:1.00,cat:'veg'},
+  mais:       {label:'Extra Mais',price:1.00,cat:'veg'},
+  tomaten:    {label:'Extra Tomaten',price:1.00,cat:'veg'},
+  brokkoli:   {label:'Extra Brokkoli',price:1.00,cat:'veg'},
+  jalapenos:  {label:'Extra Jalapeños',price:1.00,cat:'veg'},
+  peperoni:   {label:'Extra Peperoni',price:1.00,cat:'veg'},
+  spargel:    {label:'Extra Spargel',price:1.00,cat:'veg'},
+  ananas:     {label:'Extra Ananas',price:1.00,cat:'veg'},
+  ei:         {label:'Extra Ei',price:1.00,cat:'veg'},
+  broetchen:  {label:'4 ofenfrische Brötchen',price:1.50,cat:'side'},
+  hollandaise:{label:'Sauce Hollandaise',price:1.00,cat:'sauce'},
+  bbq:        {label:'BBQ-Sauce',price:1.00,cat:'sauce'},
+  tzatziki:   {label:'Extra Tzatziki',price:1.00,cat:'sauce'},
+  chili:      {label:'Chili-Cheese-Sauce',price:1.00,cat:'sauce'},
+  knoblauch:  {label:'Knoblauchsauce',price:1.00,cat:'sauce'},
+  remoulade:  {label:'Remoulade',price:1.00,cat:'sauce'},
+  mayo:       {label:'Mayonnaise',price:1.00,cat:'sauce'},
+  ketchup:    {label:'Ketchup',price:1.00,cat:'sauce'},
+  sweetChili: {label:'Sweet-Chili-Sauce',price:1.00,cat:'sauce'},
+  cocktail:   {label:'Cocktailsauce',price:1.00,cat:'sauce'},
+  // 🥗 Dressings (für Salate)
+  dressingJoghurt:    {label:'Joghurt-Dressing',price:0,cat:'dressing'},
+  dressingFrench:     {label:'French Dressing',price:0,cat:'dressing'},
+  dressingItalien:    {label:'Italienisches Dressing',price:0,cat:'dressing'},
+  dressingJoppi:      {label:'Joppie-Dressing',price:0,cat:'dressing'},
+  dressingGranatapfel:{label:'Granatapfel-Dressing',price:0,cat:'dressing'},
+  dressingKnoblauch:  {label:'Knoblauch-Dressing',price:0,cat:'dressing'},
+};
+
+// ════════════ MENU DATA ════════════
+const menu={
+  kebap:{title:'KebapRollen',icon:'🌯',items:[
+    {id:'01',name:'Kebap',desc:'Kebap in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat und Tzatziki',sizes:{Klein:8.00,Mittel:9.50,Groß:11.00},ing:['Kebap','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',ex:['haehnchen','kebap','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'02',name:'Kebap Spezial',desc:'Kebap in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki, Käse überbacken',sizes:{Klein:9.00,Mittel:10.50,Groß:12.00},ing:['Kebap','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki','Käse'],freeSauce:'tzatziki',ex:['haehnchen','kebap','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','cocktail']},
+    {id:'03',name:'Kebap Hirtenkäse Spezial',desc:'Kebap in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki, Hirtenkäse überbacken',sizes:{Klein:9.00,Mittel:10.50,Groß:12.00},ing:['Kebap','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki','Hirtenkäse'],freeSauce:'tzatziki',ex:['haehnchen','kebap','sucuk','cheese','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','cocktail']},
+    {id:'04',name:'Hähnchen Döner',desc:'Hähnchenfleisch in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat und Tzatziki',sizes:{Klein:8.00,Mittel:9.50,Groß:11.00},ing:['Hähnchen','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'05',name:'Hähnchen Döner Spezial',desc:'Hähnchenfleisch in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki, Käse überbacken',sizes:{Klein:9.00,Mittel:10.50,Groß:12.00},ing:['Hähnchen','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki','Käse'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','cocktail']},
+    {id:'06',name:'Kebap Mix',desc:'Kebap und Hähnchenfleisch in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat und Tzatziki',sizes:{Klein:9.00,Mittel:9.50,Groß:11.00},ing:['Kebap','Hähnchen','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','cocktail']},
+    {id:'07',name:'Chilli Cheese Kebap',desc:'Kebap mit Tomaten, Zwiebeln, Eisbergsalat, Goudakäse, Cheddar, Jalapeños, scharfe Chili-Cheese-Sauce und Tzatziki',sizes:{Klein:9.00,Mittel:10.50,Groß:12.00},isNew:true,isSpicy:true,ing:['Kebap','Tomaten','Zwiebeln','Eisbergsalat','Goudakäse','Cheddar','Jalapeños','Chili-Cheese-Sauce','Tzatziki'],freeSauce:'tzatziki',ex:['haehnchen','kebap','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','tomaten','tzatziki','chili','bbq','cocktail']},
+    {id:'08',name:'Türkische Pizza',desc:'Rindergehacktes in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat und Tzatziki',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00},ing:['Rindergehacktes','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','knoblauch','cocktail']},
+    {id:'09',name:'Türkische Pizza Spezial',desc:'Rindergehacktes und Kebap in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat und Tzatziki',sizes:{Klein:9.00,Mittel:10.50,Groß:12.00},ing:['Rindergehacktes','Kebap','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','cheese','hirtenkase','jalapenos','mushrooms','olives','onions','paprika','mais','tomaten','tzatziki','hollandaise','chili','bbq','cocktail']},
+  ]},
+  teller:{title:'Tellergerichte',icon:'🍽',items:[
+    {id:'10',name:'Kebap Teller',desc:'Kebap mit Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki, Pommes frites oder Brot',price:13.50,ing:['Kebap','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki','Pommes/Brot'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'11',name:'Kebap Teller Spezial',desc:'Kebap mit Käse überbacken, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki + Pommes oder Brot',price:14.50,ing:['Kebap','Käse','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'12',name:'Hähnchen Teller',desc:'Hähnchenfleisch mit Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki + Pommes oder Brot',price:13.50,ing:['Hähnchen','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'12a',name:'Mix Teller',desc:'Kebap und Hähnchenfleisch, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki + Pommes oder Brot',price:14.00,ing:['Kebap','Hähnchen','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'12b',name:'King Teller',desc:'Kebap (scharf) mit Käse überbacken, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki + hausgemachtes Lahmacun',price:15.00,isSpicy:true,ing:['Kebap','Käse','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki','Lahmacun'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'12c',name:'Chilli Cheese Kebap Teller',desc:'Kebap mit Chili-Cheese-Sauce und Jalapeños überbacken, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Tzatziki + Pommes oder Brot',price:15.00,isNew:true,isSpicy:true,ing:['Kebap','Chili-Cheese-Sauce','Jalapeños','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Tzatziki'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'12d',name:'Falafel Teller',desc:'8 Stück Falafel (Kichererbsen), frisches Pizzabrot, Salat und Knoblauchsauce',price:12.00,isNew:true,ing:['Falafel','Pizzabrot','Salat','Knoblauchsauce'],freeSauce:'knoblauch',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+  ]},
+  fladenbrot:{title:'Fladenbrot-Rollen',icon:'🫓',items:[
+    {id:'13',name:'Sucuk Rolle',desc:'Türkische Knoblauchwurst in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Remoulade, Käse überbacken',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},ing:['Sucuk','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Remoulade','Käse'],freeSauce:'remoulade',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'14',name:'Thunfisch Rolle',desc:'Thunfisch in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Remoulade, Käse überbacken',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},ing:['Thunfisch','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Remoulade','Käse'],freeSauce:'remoulade',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'15',name:'Schinken Rolle',desc:'Schinken in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Remoulade, Käse überbacken',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},ing:['Schinken','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Remoulade','Käse'],freeSauce:'remoulade',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'16',name:'Salami Rolle',desc:'Salami in Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, Remoulade, Käse überbacken',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},ing:['Salami','Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Remoulade','Käse'],freeSauce:'remoulade',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'17',name:'Vegetarische Rolle',desc:'In Pizzateig, Tomaten, Weiß-, Rotkraut, Zwiebeln, Eisbergsalat, fr. Paprika, Hirtenkäse und Tzatziki',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},ing:['Tomaten','Weißkraut','Rotkraut','Zwiebeln','Eisbergsalat','Paprika','Hirtenkäse','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'17a',name:'Falafel Rolle',desc:'Falafel in Pizzateig, Tomaten, saure Gurken, Eisbergsalat, Knoblauchsauce',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00},isNew:true,ing:['Falafel','Tomaten','saure Gurken','Eisbergsalat','Knoblauchsauce'],freeSauce:'knoblauch',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'93r',name:'Pomm-Rolle',desc:'In Pizzateig, Kebap, Pommes frites, Zwiebeln, Mayonnaise und Ketchup',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00},isNew:true,ing:['Kebap','Pommes frites','Zwiebeln','Mayonnaise','Ketchup'],freeSauce:'ketchup',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mozzarella','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','remoulade','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+  ]},
+  pizza:{title:'Pizza',icon:'🍕',items:[
+    {id:'18',name:'Kebap Pizza',desc:'Tomatensauce, Kebap, Tomaten, Zwiebeln, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Kebap','Tomaten','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'19',name:'Hähnchen Pizza',desc:'Tomatensauce, Hähnchenfleisch, frische Paprika, Zwiebeln, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Hähnchen','Paprika','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'20',name:'Pizza Mix',desc:'Tomatensauce, Kebap, Hähnchenfleisch, Tomaten, Käse und Oregano',sizes:{Klein:9.50,Mittel:10.50,Groß:11.50,Familie:23.00},ing:['Tomatensauce','Kebap','Hähnchen','Tomaten','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'21',name:'Pizza Chef',desc:'Tomatensauce, Kebap, Knoblauchwurst, Hirtenkäse, fr. Paprika, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap','Knoblauchwurst','Hirtenkäse','Paprika','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'22',name:'Pizza Mammamia',desc:'Tomatensauce, Kebap, Salami, Schinken, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap','Salami','Schinken','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'23',name:'Pizza Phantasia',desc:'Tomatensauce, Hähnchenfleisch, Ananas, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Hähnchen','Ananas','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'24',name:'Pizza Brazil',desc:'Tomatensauce, Hähnchenfleisch, Brokkoli, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:9.50,Mittel:10.50,Groß:11.50,Familie:23.00},ing:['Tomatensauce','Hähnchen','Brokkoli','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'25',name:'Pizza Sucuk',desc:'Tomatensauce, Knoblauchwurst, Peperoni, Zwiebeln, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:22.00},ing:['Tomatensauce','Knoblauchwurst','Peperoni','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'26',name:'Pizza Salami',desc:'Tomatensauce, Salami, Käse und Oregano',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00,Familie:20.00},ing:['Tomatensauce','Salami','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'27',name:'Pizza Schinken',desc:'Tomatensauce, Schinken, Käse und Oregano',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00,Familie:20.00},ing:['Tomatensauce','Schinken','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'28',name:'Pizza Tonno',desc:'Tomatensauce, Thunfisch, Zwiebeln, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:22.00},ing:['Tomatensauce','Thunfisch','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'29',name:'Pizza Roma',desc:'Tomatensauce, Salami, Schinken, fr. Pilze, Käse und Oregano',sizes:{Klein:8.50,Mittel:9.50,Groß:10.50,Familie:21.00},ing:['Tomatensauce','Salami','Schinken','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'30',name:'Pizza Hawaii',desc:'Tomatensauce, Schinken, Ananas, Käse und Oregano',sizes:{Klein:7.50,Mittel:8.50,Groß:9.50,Familie:19.00},ing:['Tomatensauce','Schinken','Ananas','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'31',name:'Pizza Prescatore',desc:'Tomatensauce, Thunfisch, Zwiebeln, fr. Pilze, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Thunfisch','Zwiebeln','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'32',name:'Pizza Salami-Tonno',desc:'Tomatensauce, Salami, Thunfisch, Zwiebeln, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Salami','Thunfisch','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'33',name:'Pizza Fantastico',desc:'Tomatensauce, Salami, fr. Pilze, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Salami','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'34',name:'Pizza Malibu',desc:'Tomatensauce, Thunfisch, Ananas, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Thunfisch','Ananas','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'35p',name:'Pizza Euro',desc:'Tomatensauce, Schinken, Thunfisch, fr. Paprika, fr. Pilze, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Schinken','Thunfisch','Paprika','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'36',name:'Pizza Diabolo',desc:'Tomatensauce, Salami, fr. Pilze, fr. Paprika, Peperoni, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},isSpicy:true,ing:['Tomatensauce','Salami','Pilze','Paprika','Peperoni','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'37',name:'Pizza Vesuvio',desc:'Tomatensauce, Salami, fr. Pilze, fr. Paprika, Tabasco, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},isSpicy:true,ing:['Tomatensauce','Salami','Pilze','Paprika','Tabasco','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'39',name:'Pizza Royal',desc:'Tomatensauce, Schinken, Brokkoli, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Schinken','Brokkoli','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'40',name:'Pizza Mistaro',desc:'Tomatensauce, Schinken, Thunfisch, fr. Pilze, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Schinken','Thunfisch','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'41',name:'Pizza Casanova',desc:'Tomatensauce, Schinken, Thunfisch, fr. Pilze, Zwiebeln, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Schinken','Thunfisch','Pilze','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'42',name:'Pizza Trento',desc:'Tomatensauce, Thunfisch, Oliven, gekochtes Ei, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Thunfisch','Oliven','Ei','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'43',name:'Pizza Bolognese',desc:'Tomatensauce, Bolognese, Käse und Oregano',sizes:{Klein:7.50,Mittel:8.50,Groß:9.50,Familie:19.00},ing:['Tomatensauce','Bolognese','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'44',name:'Pizza Vierjahreszeiten',desc:'Tomatensauce, Schinken, Salami, Peperoni, gekochtes Ei, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:21.00},ing:['Tomatensauce','Schinken','Salami','Peperoni','Ei','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'45',name:'Pizza Avanti',desc:'Tomatensauce, Salami, Thunfisch, Paprika, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Salami','Thunfisch','Paprika','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'46',name:'Pizza Frutti',desc:'Tomatensauce, Meeresfrüchte, frischer Knoblauch, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Meeresfrüchte','Knoblauch','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'47',name:'Pizza Scampi',desc:'Tomatensauce, Krabben, frischer Knoblauch, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Krabben','Knoblauch','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'81',name:'Pizza Hayal',desc:'Tomatensauce, Kebap, Brokkoli, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap','Brokkoli','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'82',name:'Pizza Rüya',desc:'Tomatensauce, Hähnchenfleisch, Knoblauchwurst, Jalapeños, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},isSpicy:true,ing:['Tomatensauce','Hähnchen','Knoblauchwurst','Jalapeños','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'83',name:'Pizza BBQ-Kebap',desc:'Tomatensauce, Kebap, BBQ-Sauce, frische Pilze, Zwiebeln, Mais, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap','BBQ-Sauce','Pilze','Zwiebeln','Mais','Käse','Oregano'],freeSauce:'bbq',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'84',name:'Pizza Deutschland',desc:'Tomatensauce, Kebap, Salami, Schinken, Knoblauchwurst, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Kebap','Salami','Schinken','Knoblauchwurst','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'85',name:'Pizza Tortellini',desc:'Tomatensauce, gefüllte Tortellini in Schinken-Sahne-Sauce, Schinken, Käse und Oregano',sizes:{Groß:11.00,Familie:22.00},ing:['Tomatensauce','Tortellini','Schinken-Sahne-Sauce','Schinken','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'86',name:'Pizza Spaghetti',desc:'Tomatensauce, Fadennudeln in Rinder-Bolognese-Sauce, Käse und Oregano',sizes:{Groß:11.00,Familie:22.00},ing:['Tomatensauce','Spaghetti','Bolognese-Sauce','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'87',name:'Pizza Aslan',desc:'Tomatensauce, Hähnchenbruststreifen, BBQ-Sauce, Sauce Hollandaise, Zwiebeln, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},isNew:true,ing:['Tomatensauce','Hähnchen','BBQ-Sauce','Sauce Hollandaise','Zwiebeln','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'88',name:'Pizza King',desc:'Tomatensauce, Kebap, Knoblauchwurst, fr. Pilze, fr. Paprika, Zwiebeln, Jalapeños, Hirtenkäse, Käse und Oregano',sizes:{Klein:11.00,Mittel:12.00,Groß:13.00,Familie:25.00},isSpicy:true,ing:['Tomatensauce','Kebap','Knoblauchwurst','Pilze','Paprika','Zwiebeln','Jalapeños','Hirtenkäse','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'89',name:'Pizza Sweet Chili Chicken',desc:'Tomatensauce, Hähnchenfleisch, Mais, Peperoni (süßscharf), fr. Paprika, Sweet-Chili-Sauce, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Hähnchen','Mais','Peperoni','Paprika','Sweet-Chili-Sauce','Käse','Oregano'],freeSauce:'sweetChili',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'90',name:'Pizza Steakhaus',desc:'Tomatensauce, Kebap, Sauce Hollandaise, Steakhouse-Pfeffer, Zwiebeln, Käse und Oregano',sizes:{Klein:9.50,Mittel:10.50,Groß:11.50,Familie:23.00},ing:['Tomatensauce','Kebap','Sauce Hollandaise','Steakhouse-Pfeffer','Zwiebeln','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'91',name:'Cheddar Dream',desc:'Tomatensauce, Kebap, Salami, rote Peperoni, Jalapeños, Zwiebeln, Cheddar- und Gouda-Käse, Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},isSpicy:true,ing:['Tomatensauce','Kebap','Salami','Peperoni','Jalapeños','Zwiebeln','Cheddar','Gouda','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'92',name:'Pizza Ileyna',desc:'Tomatensauce, Knoblauchwurst, Thunfisch, Sauce Hollandaise, Mais, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Knoblauchwurst','Thunfisch','Sauce Hollandaise','Mais','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'93',name:'Pizza NL',desc:'Tomatensauce, Hähnchenfleisch, Schinken, Mais, Sauce Hollandaise, Knoblauchwurst, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},ing:['Tomatensauce','Hähnchen','Schinken','Mais','Sauce Hollandaise','Knoblauchwurst','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'93a',name:'Pizza Emmelkamp',desc:'Tomatensauce, Hähnchenbruststreifen, Mais, Brokkoli, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},isNew:true,ing:['Tomatensauce','Hähnchen','Mais','Brokkoli','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+    {id:'93b',name:'Pizza Chili-Cheese',desc:'Tomatensauce, Kebap oder Hähnchenfleisch, Chili-Cheese-Sauce, Jalapeños, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00,Familie:24.00},isNew:true,isSpicy:true,ing:['Tomatensauce','Kebap/Hähnchen','Chili-Cheese-Sauce','Jalapeños','Käse','Oregano'],freeSauce:'chili',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','bolognese','cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','sweetChili','cocktail']},
+  ]},
+  veggie:{title:'Veggie Pizza',icon:'🥦',items:[
+    {id:'48',name:'Pizza Margherita',desc:'Tomatensauce, Käse und Oregano',sizes:{Klein:6.00,Mittel:7.00,Groß:8.00,Familie:16.00},ing:['Tomatensauce','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+    {id:'49',name:'Pizza Funghi',desc:'Tomatensauce, frische Pilze, Käse und Oregano',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00,Familie:19.00},ing:['Tomatensauce','Pilze','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+    {id:'50',name:'Pizza Paprika',desc:'Tomatensauce, frische Paprika, Zwiebeln, Käse und Oregano',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00,Familie:19.00},ing:['Tomatensauce','Paprika','Zwiebeln','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+    {id:'51',name:'Pizza Ananas',desc:'Tomatensauce, Ananas, Käse und Oregano',sizes:{Klein:7.00,Mittel:8.00,Groß:9.00,Familie:19.00},ing:['Tomatensauce','Ananas','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+    {id:'52',name:'Pizza Mozzarella',desc:'Tomatensauce, Mozzarella, fr. Tomaten, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Mozzarella','Tomaten','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+    {id:'53',name:'Pizza Popeye',desc:'Tomatensauce, Spinat, Spiegelei, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Spinat','Spiegelei','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+    {id:'54',name:'Pizza Peperoni',desc:'Tomatensauce, Peperoni, fr. Paprika, Zwiebeln, Käse und Oregano',sizes:{Klein:7.50,Mittel:8.50,Groß:9.50,Familie:19.00},ing:['Tomatensauce','Peperoni','Paprika','Zwiebeln','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+    {id:'55',name:'Pizza Brokkoli',desc:'Tomatensauce, Brokkoli, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Brokkoli','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+    {id:'56',name:'Pizza Italia',desc:'Tomatensauce, Hirtenkäse, fr. Paprika, Zwiebeln, Käse und Oregano',sizes:{Klein:8.00,Mittel:9.00,Groß:10.00,Familie:20.00},ing:['Tomatensauce','Hirtenkäse','Paprika','Zwiebeln','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+    {id:'57',name:'Pizza Vegetaria',desc:'Tomatensauce, fr. Paprika, fr. Tomaten, Spargel, Mais, Zwiebeln, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},ing:['Tomatensauce','Paprika','Tomaten','Spargel','Mais','Zwiebeln','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+    {id:'57a',name:'Pizza 4Käse',desc:'Tomatensauce, Hirtenkäse, Cheddar, Mozzarella, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00,Familie:22.00},isNew:true,ing:['Tomatensauce','Hirtenkäse','Cheddar','Mozzarella','Käse','Oregano'],ex:['cheese','hirtenkase','mozzarella','cheddar','mushrooms','olives','onions','paprika','mais','tomaten','brokkoli','jalapenos','peperoni','spargel','ananas','ei','hollandaise','bbq','tzatziki','chili','knoblauch','cocktail']},
+  ]},
+  taschen:{title:'Taschenpizza',icon:'👜',items:[
+    {id:'58',name:'Kebap Tasche',desc:'Tomatensauce, Kebap, Tzatziki, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00},ing:['Tomatensauce','Kebap','Tzatziki','Käse','Oregano'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'59',name:'Hähnchen Tasche',desc:'Tomatensauce, Hähnchenfleisch, Tzatziki, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00},ing:['Tomatensauce','Hähnchen','Tzatziki','Käse','Oregano'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'60',name:'Türkische Tasche',desc:'Tomatensauce, Kebap, Knoblauchwurst, Hirtenkäse, Zwiebeln, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00},ing:['Tomatensauce','Kebap','Knoblauchwurst','Hirtenkäse','Zwiebeln','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'61',name:'Calzone',desc:'Tomatensauce, Salami, Schinken, Thunfisch, Spargel, fr. Pilze, Käse und Oregano',sizes:{Klein:9.00,Mittel:10.00,Groß:11.00},ing:['Tomatensauce','Salami','Schinken','Thunfisch','Spargel','Pilze','Käse','Oregano'],ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'62',name:'Mix Tasche',desc:'Tomatensauce, Kebap, Hähnchenfleisch, Tzatziki, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00},ing:['Tomatensauce','Kebap','Hähnchen','Tzatziki','Käse','Oregano'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'62a',name:'Tayfun Tasche',desc:'Tomatensauce, Kebap, fr. Tomaten, Jalapeños, Zwiebeln, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00},isNew:true,isSpicy:true,ing:['Tomatensauce','Kebap','Tomaten','Jalapeños','Zwiebeln','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'62b',name:'Chili Cheese Kebap Tasche',desc:'Tomatensauce, Kebap, Chili-Cheese-Sauce, Zwiebeln, Jalapeños, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00},isNew:true,isSpicy:true,ing:['Tomatensauce','Kebap','Chili-Cheese-Sauce','Zwiebeln','Jalapeños','Käse','Oregano'],freeSauce:'chili',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+    {id:'62c',name:'Veggie Tasche',desc:'Tomatensauce, Brokkoli, fr. Paprika, fr. Pilze, Mais, Sauce Hollandaise, Käse und Oregano',sizes:{Klein:10.00,Mittel:11.00,Groß:12.00},isNew:true,ing:['Tomatensauce','Brokkoli','Paprika','Pilze','Mais','Sauce Hollandaise','Käse','Oregano'],freeSauce:'hollandaise',ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','hollandaise','chili','bbq','knoblauch','cocktail']},
+  ]},
+  schnecken:{title:'Pizza-Schnecken',icon:'🐌',items:[
+    {id:'95k',name:'Kebap-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Kebap','Pizzateig','Salat','1 Dip'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+    {id:'95h',name:'Hähnchen-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Hähnchen','Pizzateig','Salat','1 Dip'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+    {id:'95s',name:'Salami-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Salami','Pizzateig','Salat','1 Dip'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+    {id:'95sc',name:'Schinken-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Schinken','Pizzateig','Salat','1 Dip'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+    {id:'95t',name:'Thunfisch-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Thunfisch','Pizzateig','Salat','1 Dip'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+    {id:'95v',name:'Vegetarische Schnecken',desc:'8 Stück mit Paprika und Mais, kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Paprika','Mais','Pizzateig','Salat','1 Dip'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+    {id:'95m',name:'Mexico-Schnecken',desc:'8 Stück mit Jalapeños und Feta, kleinem Salat und 1 Dip nach Wahl',price:9.00,isSpicy:true,ing:['Jalapeños','Feta','Pizzateig','Salat','1 Dip'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+    {id:'95su',name:'Sucuk-Schnecken',desc:'8 Stück gefüllte Pizzaschnecken mit kleinem Salat und 1 Dip nach Wahl',price:9.00,ing:['Sucuk','Pizzateig','Salat','1 Dip'],freeSauce:'tzatziki',saucePriceOverride:2.00,ex:['kebap','haehnchen','sucuk','salami','schinken','thunfisch','cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','remoulade','cocktail']},
+  ]},
+  pommbox:{title:'Pomm-Box',icon:'🍟',items:[
+    {id:'35',name:'Pomm-Box',desc:'Pommes frites mit Kebap oder Hähnchenfleisch, Krautsalat, Zwiebeln und Tzatziki',sizes:{Klein:7.00,Groß:10.00},ing:['Pommes','Kebap/Hähnchen','Krautsalat','Zwiebeln','Tzatziki'],freeSauce:'tzatziki',ex:['kebap','haehnchen','sucuk','salami','schinken','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','cocktail']},
+    {id:'35a',name:'Chili-Cheese-Box',desc:'Pommes frites mit Döner, Eisbergsalat, Chili-Cheese-Sauce, Jalapeños und Zwiebeln',sizes:{Klein:8.00,Groß:11.00},isNew:true,isSpicy:true,ing:['Pommes','Döner','Eisbergsalat','Chili-Cheese-Sauce','Jalapeños','Zwiebeln'],freeSauce:'chili',ex:['kebap','haehnchen','sucuk','salami','schinken','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','cocktail']},
+    {id:'35b',name:'Asia Chicken Box',desc:'Pommes frites mit Hähnchenfleisch, Eisbergsalat, fr. Paprika, Mais, Asia-Sauce und Mayonnaise',sizes:{Klein:8.00,Groß:11.00},isNew:true,ing:['Pommes','Hähnchen','Eisbergsalat','Paprika','Mais','Asia-Sauce','Mayonnaise'],freeSauce:'mayo',ex:['kebap','haehnchen','sucuk','salami','schinken','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','cocktail']},
+    {id:'36b',name:'Kapsalon Kebap',desc:'Pommes frites und Kebap mit Cheddar und Goudakäse überbacken, Eisbergsalat, Knoblauchsauce',price:10.00,ing:['Pommes','Kebap','Cheddar','Gouda','Eisbergsalat','Knoblauchsauce'],freeSauce:'knoblauch',ex:['kebap','haehnchen','sucuk','salami','schinken','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','tomaten','jalapenos','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','cocktail']},
+  ]},
+  pasta:{title:'Pasta & Auflauf',icon:'🍝',items:[
+    {id:'63',name:'Spaghetti',desc:'Fadennudeln in Rinder-Bolognese-Sauce, mit Käse überbacken (+4 Brötchen nur €1,50)',price:10.00,ing:['Spaghetti','Bolognese-Sauce','Käse'],ex:['broetchen','kebap','haehnchen','thunfisch','bolognese','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+    {id:'64',name:'Tortellini Spezial',desc:'Nudeln mit Thunfisch in Schinken-Sahne-Sauce, mit Käse überbacken (+4 Brötchen nur €1,50)',price:12.00,ing:['Tortellini','Thunfisch','Schinken-Sahne-Sauce','Käse'],ex:['broetchen','kebap','haehnchen','thunfisch','bolognese','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+    {id:'65',name:'Tortellini',desc:'In Schinken-Sahne-Sauce, mit Käse überbacken (+4 Brötchen nur €1,50)',price:10.00,ing:['Tortellini','Schinken-Sahne-Sauce','Käse'],ex:['broetchen','kebap','haehnchen','thunfisch','bolognese','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+    {id:'66',name:'Rigatoni Tonno',desc:'Mit Thunfisch in Sahne-Sauce, mit Käse überbacken',price:11.00,isNew:true,ing:['Rigatoni','Thunfisch','Sahne-Sauce','Käse'],ex:['broetchen','kebap','haehnchen','thunfisch','bolognese','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+    {id:'66a',name:'Rigatoni Pollo',desc:'Mit Hähnchenstreifen, Brokkoli, Paprika, Sahne-Sauce, mit Käse überbacken',price:12.00,isNew:true,ing:['Rigatoni','Hähnchen','Brokkoli','Paprika','Sahne-Sauce','Käse'],ex:['broetchen','kebap','haehnchen','thunfisch','bolognese','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+    {id:'67',name:'Rigatoni Chef',desc:'Mit Kebap, Zwiebeln, fr. Pilze, in Sahne-Sauce, mit Käse überbacken',price:12.00,isNew:true,ing:['Rigatoni','Kebap','Zwiebeln','Pilze','Sahne-Sauce','Käse'],ex:['broetchen','kebap','haehnchen','thunfisch','bolognese','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+    {id:'67a',name:'Brazil-Auflauf',desc:'Kartoffel-Gratin, Hähnchenfleisch, Brokkoli, Sauce Hollandaise, mit Käse überbacken (+4 Brötchen nur €1,50)',price:10.00,ing:['Kartoffel-Gratin','Hähnchen','Brokkoli','Sauce Hollandaise','Käse'],freeSauce:'hollandaise',ex:['broetchen','kebap','haehnchen','thunfisch','bolognese','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+    {id:'68',name:'Gemüse-Auflauf',desc:'Kartoffel-Gratin, Paprika, Brokkoli, fr. Pilze, mit Käse überbacken (+4 Brötchen nur €1,50)',price:10.00,ing:['Kartoffel-Gratin','Paprika','Brokkoli','Pilze','Käse'],ex:['broetchen','kebap','haehnchen','thunfisch','bolognese','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+    {id:'69',name:'Kebap-Auflauf',desc:'Kartoffel-Gratin, Kebap, fr. Pilze, Rahm-Sauce, mit Käse überbacken (+4 Brötchen nur €1,50)',price:10.00,ing:['Kartoffel-Gratin','Kebap','Pilze','Rahm-Sauce','Käse'],ex:['broetchen','kebap','haehnchen','thunfisch','bolognese','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+    {id:'69a',name:'Emlichheim-Auflauf',desc:'Kartoffel-Gratin, Hähnchenbruststreifen, Mais, Brokkoli, Sauce Hollandaise, mit Käse überbacken',price:10.00,ing:['Kartoffel-Gratin','Hähnchen','Mais','Brokkoli','Sauce Hollandaise','Käse'],freeSauce:'hollandaise',ex:['broetchen','kebap','haehnchen','thunfisch','bolognese','cheese','hirtenkase','mushrooms','olives','onions','paprika','mais','brokkoli','jalapenos','hollandaise','chili','cocktail']},
+  ]},
+  salat:{title:'Salat',icon:'🥗',items:[
+    {id:'70',name:'Chefsalat',desc:'Eisbergsalat, Tomaten, Gurken, Thunfisch, Hirtenkäse und Ei (+4 Brötchen nur €1,50), wahlweise mit Dressing',price:9.00,ing:['Eisbergsalat','Tomaten','Gurken','Thunfisch','Hirtenkäse','Ei'],freeDressing:'dressingJoghurt',ex:['broetchen','kebap','haehnchen','thunfisch','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+    {id:'71',name:'Gemischter Salat',desc:'Eisbergsalat, Tomaten, Gurken und Zwiebeln, wahlweise mit Dressing',sizes:{Klein:4.50,Groß:7.00},ing:['Eisbergsalat','Tomaten','Gurken','Zwiebeln'],freeDressing:'dressingJoghurt',ex:['broetchen','kebap','haehnchen','thunfisch','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+    {id:'72',name:'Thunfisch Salat',desc:'Eisbergsalat, Tomaten, Gurken und Thunfisch, wahlweise mit Dressing',price:9.00,ing:['Eisbergsalat','Tomaten','Gurken','Thunfisch'],freeDressing:'dressingJoghurt',ex:['broetchen','kebap','haehnchen','thunfisch','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+    {id:'73',name:'Cobansalat',desc:'Eisbergsalat, Tomaten, Gurken, Hirtenkäse, Peperoni und Zwiebeln, wahlweise mit Dressing',price:8.00,ing:['Eisbergsalat','Tomaten','Gurken','Hirtenkäse','Peperoni','Zwiebeln'],freeDressing:'dressingJoghurt',ex:['broetchen','kebap','haehnchen','thunfisch','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+    {id:'74',name:'Hähnchensalat',desc:'Eisbergsalat, Tomaten, Gurken, Hähnchenfleisch, Zwiebeln und Käse, wahlweise mit Dressing',price:10.00,ing:['Eisbergsalat','Tomaten','Gurken','Hähnchen','Zwiebeln','Käse'],freeDressing:'dressingJoghurt',ex:['broetchen','kebap','haehnchen','thunfisch','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+    {id:'75',name:'Spezialsalat',desc:'Eisbergsalat, Tomaten, Gurken, fr. Paprika, Mais, Thunfisch, Schinken, Ei und Käse, wahlweise mit Dressing',price:10.00,ing:['Eisbergsalat','Tomaten','Gurken','Paprika','Mais','Thunfisch','Schinken','Ei','Käse'],freeDressing:'dressingJoghurt',ex:['broetchen','kebap','haehnchen','thunfisch','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+    {id:'76',name:'Hirtensalat',desc:'Eisbergsalat, Tomaten, Gurken, Hirtenkäse und Oliven, wahlweise mit Dressing',price:7.50,ing:['Eisbergsalat','Tomaten','Gurken','Hirtenkäse','Oliven'],freeDressing:'dressingJoghurt',ex:['broetchen','kebap','haehnchen','thunfisch','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+    {id:'77',name:'Thunfisch Spezialsalat',desc:'Eisbergsalat, Tomaten, Gurken, Thunfisch, Oliven, Peperoni, Zwiebeln, wahlweise mit Dressing',price:10.00,ing:['Eisbergsalat','Tomaten','Gurken','Thunfisch','Oliven','Peperoni','Zwiebeln'],freeDressing:'dressingJoghurt',ex:['broetchen','kebap','haehnchen','thunfisch','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+    {id:'79s',name:'Fit Industry Salat',desc:'Eisbergsalat, Hähnchenbruststreifen, Tomaten, Gurken, Mais, fr. Paprika und Zwiebeln, wahlweise mit Dressing',price:10.00,isNew:true,ing:['Eisbergsalat','Hähnchen','Tomaten','Gurken','Mais','Paprika','Zwiebeln'],freeDressing:'dressingJoghurt',ex:['broetchen','kebap','haehnchen','thunfisch','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+    {id:'89s',name:'Kebap Salat',desc:'Eisbergsalat, Tomaten, Gurken, Kebap, Zwiebeln und Käse, wahlweise mit Dressing',price:10.00,ing:['Eisbergsalat','Tomaten','Gurken','Kebap','Zwiebeln','Käse'],freeDressing:'dressingJoghurt',ex:['broetchen','kebap','haehnchen','thunfisch','cheese','hirtenkase','mozzarella','olives','onions','paprika','mais','tomaten','jalapenos','peperoni','ei','hollandaise','tzatziki','mayo','knoblauch','remoulade','cocktail']},
+  ]},
+  snacks:{title:'Snacks & Dips',icon:'🍗',items:[
+    {id:'78',name:'Brot',desc:'Kleines, mittleres oder großes Brot',sizes:{Klein:1.50,Mittel:2.00,Groß:2.50},ing:['Brot'],ex:[]},
+    {id:'79sn',name:'Käsebrot',desc:'Fladenbrot mit Käse überbacken',sizes:{Klein:3.00,Mittel:4.00,Groß:5.00},ing:['Fladenbrot','Käse'],ex:['cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','hollandaise','cocktail']},
+    {id:'79a',name:"Mama's Favorite",desc:'Fladenbrot mit Käse überbacken, Feta, Jalapeños',sizes:{Klein:5.00,Mittel:6.00,Groß:7.00},isNew:true,isSpicy:true,ing:['Fladenbrot','Käse','Feta','Jalapeños'],ex:['cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','hollandaise','cocktail']},
+    {id:'80',name:'Pizzabrötchen',desc:'6 Stück Minibrötchen mit Dip',price:4.50,ing:['Minibrötchen','1 Dip'],ex:['cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','hollandaise','cocktail']},
+    {id:'81sn',name:'Chicken Nuggets',desc:'6 Stück mit Dip',price:4.50,isNew:true,ing:['Chicken Nuggets','1 Dip'],ex:['cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','hollandaise','cocktail']},
+    {id:'82sn',name:'Mozzarella Sticks',desc:'6 Stück mit Dip',price:5.00,isNew:true,ing:['Mozzarella Sticks','1 Dip'],ex:['cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','hollandaise','cocktail']},
+    {id:'100',name:'Pommes frites',desc:'Mit Mayo oder Ketchup',price:4.00,ing:['Pommes frites','Mayo/Ketchup'],freeSauce:'ketchup',ex:['cheese','hirtenkase','mushrooms','olives','paprika','mais','jalapenos','peperoni','tzatziki','chili','bbq','knoblauch','mayo','ketchup','remoulade','hollandaise','cocktail']},
+    {id:'d1',name:'Tzatziki (Dip)',desc:'',price:2.00,ing:['Tzatziki'],freeSauce:'tzatziki',ex:[]},
+    {id:'d2',name:'Kräuterbutter (Dip)',desc:'',price:2.00,ing:['Kräuterbutter'],ex:[]},
+    {id:'d3',name:'Knoblauch (Dip)',desc:'',price:2.00,ing:['Knoblauchsauce'],freeSauce:'knoblauch',ex:[]},
+    {id:'d4',name:'Cocktailsauce (Dip)',desc:'',price:2.00,ing:['Cocktailsauce'],ex:[]},
+    {id:'d5',name:'Joppiesauce (Dip)',desc:'',price:2.00,isNew:true,ing:['Joppiesauce'],ex:[]},
+    {id:'d6',name:'Ezme (Dip)',desc:'',price:3.00,isNew:true,ing:['Ezme'],ex:[]},
+    {id:'d7',name:'French (Dip)',desc:'',price:2.00,ing:['French Dressing'],ex:[]},
+    {id:'d8',name:'Chili-Cheese-Sauce (Dip)',desc:'',price:2.50,isNew:true,ing:['Chili-Cheese-Sauce'],freeSauce:'chili',ex:[]},
+  ]},
+  kids:{title:'Kids Menü',icon:'🧒',items:[
+    {id:'kids1',name:'Kids Menü',desc:'Kl. Pommes frites, Majo oder Ketchup, 4 Chicken Nuggets, Multivitamin- oder Apfelsaft, kl. Süßigkeit',price:6.50,ing:['Pommes frites','Mayo/Ketchup','4 Chicken Nuggets','Saft','Süßigkeit'],ex:['cheese','hirtenkase','mais','ketchup','mayo','bbq','chili','cocktail']},
+  ]},
+  getraenke:{title:'Getränke',icon:'🥤',items:[
+    // 🥤 Kalt – Softdrinks
+    {id:'g01',name:'Cola / Cola light/Zero',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+    {id:'g02',name:'Fanta',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+    {id:'g03',name:'Sprite',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+    {id:'g04',name:'Vitamalz',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+    {id:'g05',name:'Wasser',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+    {id:'g06',name:'Ayran',desc:'0,20 l',price:2.00,ing:[],ex:[]},
+    {id:'g07',name:'Red Bull',desc:'0,30 l',price:3.50,ing:[],ex:[]},
+    {id:'g08',name:'Fuzetea',desc:'0,33 l',price:3.50,ing:[],ex:[]},
+    {id:'g09',name:'Multivitaminsaft',desc:'0,20 l',price:3.00,ing:[],ex:[]},
+    {id:'g10',name:'Apfelsaft',desc:'0,20 l',price:3.00,ing:[],ex:[]},
+    // 🍺 Bier
+    {id:'g11',name:'Veltins',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+    {id:'g12',name:'Krombacher',desc:'0,33 l – auch alkoholfrei',price:3.00,ing:[],ex:[]},
+    {id:'g13',name:'Krombacher Radler',desc:'0,33 l',price:3.00,ing:[],ex:[]},
+    {id:'g14',name:'Weizen',desc:'0,50 l – auch alkoholfrei',price:4.50,ing:[],ex:[]},
+    // 🍷 Wein
+    {id:'g15',name:'Rotwein',desc:'0,20 l – lieblich oder trocken',price:4.50,ing:[],ex:[]},
+    {id:'g16',name:'Weißwein',desc:'0,20 l – lieblich oder trocken',price:4.50,ing:[],ex:[]},
+    // 🍾 Außer Haus – Flaschen
+    {id:'g17',name:'Cola / Cola light/Zero (Flasche)',desc:'1,0 l Flasche – nur Außer Haus',price:4.00,ing:[],ex:[]},
+    {id:'g18',name:'Fanta / Sprite (Flasche)',desc:'1,0 l Flasche – nur Außer Haus',price:4.00,ing:[],ex:[]},
+    {id:'g19',name:'Rotwein (Flasche)',desc:'0,70 l – lieblich oder trocken – nur Außer Haus',price:12.00,ing:[],ex:[]},
+    {id:'g20',name:'Weißwein (Flasche)',desc:'0,70 l – lieblich oder trocken – nur Außer Haus',price:12.00,ing:[],ex:[]},
+    // ☕ Warm
+    {id:'g21',name:'Café Cream',desc:'0,20 l',price:2.50,ing:[],ex:[]},
+    {id:'g22',name:'Cappuccino',desc:'0,20 l',price:3.00,ing:[],ex:[]},
+    {id:'g23',name:'Coffee to Go',desc:'',price:2.50,ing:[],ex:[]},
+    {id:'g24',name:'Schwarzer Tee',desc:'0,20 l',price:2.50,ing:[],ex:[]},
+    {id:'g25',name:'Pfefferminz Tee',desc:'0,20 l',price:2.50,ing:[],ex:[]},
+  ]},
+};
+
+// ════════════ STATE ════════════
+let cart=[];
+let selSizes={};
+let ms=null; // modal state
+
+// ════════════ RENDER MENU ════════════
+function renderMenu(filter,search){
+  filter=filter||'all'; search=(search||'').toLowerCase();
+  const c=document.getElementById('menuContainer'); c.innerHTML='';
+  for(const[k,cat]of Object.entries(menu)){
+    if(filter!=='all'&&filter!==k) continue;
+    const items=cat.items.filter(i=>!search||i.name.toLowerCase().includes(search)||i.desc.toLowerCase().includes(search));
+    if(!items.length) continue;
+    const s=document.createElement('div'); s.className='section'; s.id='cat-'+k;
+    s.innerHTML=`<div class="section-title">${cat.icon} <span>${cat.title}</span></div>`;
+    const g=document.createElement('div'); g.className='items-grid';
+    items.forEach(item=>g.appendChild(buildCard(item)));
+    s.appendChild(g); c.appendChild(s);
+  }
+}
+
+// ════════════ CARD IMAGES ════════════
+function buildCard(item){
+  const div=document.createElement('div');
+  div.className='item-card'+(isInCart(item.id)?' in-cart':'');
+  div.id='card-'+item.id;
+  const badges=(item.isNew?'<span class="new-badge">NEU</span>':'')+(item.isSpicy?'<span class="spicy-icon">🌶️</span>':'');
+  let priceHtml='';
+  if(item.sizes){
+    const keys=Object.keys(item.sizes);
+    if(!selSizes[item.id]) selSizes[item.id]=keys[0];
+    const cur=selSizes[item.id];
+    priceHtml='<div class="size-row">'+keys.map(s=>`<button class="size-btn${s===cur?' selected':''}" onclick="selSize('${item.id}','${s}',event)"><span class="s-label">${s}</span><span class="s-price">€${item.sizes[s].toFixed(2)}</span></button>`).join('')+'</div>';
+  } else {
+    priceHtml=`<div class="single-price-row"><span class="price-tag">€${item.price.toFixed(2)}</span></div>`;
+  }
+  const inCart=isInCart(item.id);
+  const isDrink=item.id.startsWith('g');
+  const btns=isDrink
+    ? `<button class="add-btn${inCart?' added':''}" onclick="quickAdd('${item.id}',event)">${inCart?'✓ Im Warenkorb':'＋ Hinzufügen'}</button>`
+    : `<button class="add-btn${inCart?' added':''}" onclick="quickAdd('${item.id}',event)">${inCart?'✓ Im Warenkorb':'＋ Hinzufügen'}</button><button class="customize-btn" onclick="openModal('${item.id}',event)">⚙ Anpassen</button>`;
+  div.innerHTML=`<div class="item-body"><div class="item-badges">${badges}</div><div class="item-num">Nr. ${item.id}</div><div class="item-name">${item.name}</div>${item.desc?`<div class="item-desc">${item.desc}</div>`:''}${priceHtml}<div class="card-btns">${btns}</div></div>`;
+  return div;
+}
+
+// ════════════ SIZE SELECT ════════════
+function selSize(id,s,e){
+  e.stopPropagation(); selSizes[id]=s;
+  const card=document.getElementById('card-'+id);
+  if(card) card.querySelectorAll('.size-btn').forEach(b=>b.classList.toggle('selected',b.querySelector('.s-label').textContent===s));
+}
+
+// ════════════ QUICK ADD ════════════
+function quickAdd(id,e){
+  e.stopPropagation();
+  const item=findItem(id); if(!item) return;
+  const sz=selSizes[id];
+  const price=item.sizes?(item.sizes[sz]||0):item.price;
+  addEntry(item,sz,price,[],[],{},{});
+  toast('✓  '+item.name+' hinzugefügt');
+}
+
+// ════════════ MODAL ════════════
+function openModal(id,e){
+  e.stopPropagation();
+  const item=findItem(id); if(!item) return;
+  const keys=item.sizes?Object.keys(item.sizes):null;
+  const sz=selSizes[id]||(keys?keys[0]:null);
+  ms={item,size:sz,extras:{},removed:{},note:'',editIdx:-1,freeSauce:item.freeSauce||null,freeDressing:item.freeDressing||null};
+  document.getElementById('modalNum').textContent='Nr. '+item.id;
+  document.getElementById('modalName').textContent=item.name;
+  document.getElementById('modalAddBtn').textContent='In den Warenkorb →';
+  buildModalBody(); updateModalTotal();
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openEditModal(idx){
+  const c=cart[idx]; const item=findItem(c.itemId); if(!item) return;
+  ms={item,size:c.size,extras:{...c.extrasObj},removed:{...c.removedObj},note:c.note||'',editIdx:idx,freeSauce:c.freeSauce||item.freeSauce||null,freeDressing:c.freeDressing||item.freeDressing||null};
+  document.getElementById('modalNum').textContent='Nr. '+item.id;
+  document.getElementById('modalName').textContent=item.name;
+  document.getElementById('modalAddBtn').textContent='Änderungen speichern ✓';
+  buildModalBody(); updateModalTotal();
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function buildModalBody(){
+  const {item,size,extras,removed,note}=ms;
+  let h='';
+  // sizes
+  if(item.sizes){
+    const keys=Object.keys(item.sizes);
+    h+=`<div class="modal-section-label">Größe wählen</div><div class="modal-size-row">${keys.map(s=>`<button class="modal-size-btn${s===size?' selected':''}" onclick="modalSize('${s}')"><span class="ms-label">${s}</span><span class="ms-price">€${item.sizes[s].toFixed(2)}</span></button>`).join('')}</div>`;
+  }
+
+  // ── FREE DRESSING (Salate) ──
+  if(item.freeDressing){
+    const DRESSINGS=['dressingJoghurt','dressingFrench','dressingItalien','dressingJoppi','dressingGranatapfel','dressingKnoblauch'];
+    const cur = ms.freeDressing || item.freeDressing;
+    h+=`<div class="free-sauce-section" style="border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.06);">
+      <div class="free-sauce-label" style="color:#fbbf24;">🥗 Dressing wählen <span class="free-sauce-badge" style="background:rgba(251,191,36,.2);color:#fbbf24;">WAHLWEISE INKLUSIVE</span></div>
+      <div class="free-sauce-grid">
+        ${DRESSINGS.map(k=>{
+          const ex=EXTRAS[k]; if(!ex) return '';
+          const label = ex.label.replace('-Dressing','').replace(' Dressing','');
+          return `<button class="free-sauce-btn${cur===k?' selected':''}" style="${cur===k?'border-color:#fbbf24;background:rgba(251,191,36,.15);color:#fbbf24;':''}" onclick="setFreeDressing('${k}')">${label}</button>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ── FREE SAUCE ──
+  if(item.freeSauce){
+    const FREE_SAUCES=['tzatziki','remoulade','knoblauch','hollandaise','bbq','chili','ketchup','mayo','sweetChili','cocktail'];
+    const cur = ms.freeSauce || item.freeSauce;
+    h+=`<div class="free-sauce-section">
+      <div class="free-sauce-label">🆓 Kostenlose Sauce <span class="free-sauce-badge">1 INKLUSIVE</span></div>
+      <div class="free-sauce-grid">
+        ${FREE_SAUCES.map(k=>{
+          const ex=EXTRAS[k]; if(!ex) return '';
+          return `<button class="free-sauce-btn${cur===k?' selected':''}" onclick="setFreeSauce('${k}')">${ex.label.replace('Extra ','').replace('Sauce ','').replace('Extra','')}</button>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  // remove ingredients
+  if(item.ing&&item.ing.length){
+    h+=`<div class="modal-section-label">Zutaten weglassen <span style="font-weight:700;text-transform:none;letter-spacing:0;font-size:11px;color:var(--red)">(antippen = entfernen)</span></div><div class="remove-grid">${item.ing.map(i=>`<div class="remove-chip${removed[i]?' removed':''}" onclick="toggleRemove('${i}')">${i}</div>`).join('')}</div>`;
+  }
+  // extras grouped by category
+  if(item.ex&&item.ex.length){
+    const groups={meat:[],veg:[],sauce:[],side:[]};
+    const saucePrice = ms.item?.saucePriceOverride || 1.00;
+    const groupLabels={
+      meat:  isFamilie() ? '🥩 Fleisch (+4,00 €)' : '🥩 Fleisch (+2,00 €)',
+      veg:   isFamilie() ? '🥦 Gemüse & Käse (+2,00 €)' : '🥦 Gemüse & Käse (+1,00 €)',
+      sauce: isFamilie() ? `🫙 Saucen (+2,00 €)` : `🫙 Saucen (+${saucePrice.toFixed(2)} €)`,
+      side:  '🍞 Beilage'
+    };
+    item.ex.forEach(k=>{
+      const ex=EXTRAS[k];
+      if(ex&&groups[ex.cat]) groups[ex.cat].push(k);
+    });
+    let extHtml='';
+    for(const [cat,keys] of Object.entries(groups)){
+      if(!keys.length) continue;
+      extHtml+=`<div class="extras-cat-label">${groupLabels[cat]}</div><div class="extras-grid">`;
+      extHtml+=keys.map(k=>{
+        const ex=EXTRAS[k]; if(!ex) return '';
+        const sel=!!extras[k];
+        const price=getExtraPrice(k);
+        return `<div class="extra-row${sel?' selected':''}" onclick="toggleExtra('${k}')"><div class="extra-check">${sel?'✓':''}</div><span class="extra-label">${ex.label}</span><span class="extra-price">+€${price.toFixed(2)}</span></div>`;
+      }).join('');
+      extHtml+='</div>';
+    }
+    if(extHtml) h+=`<div class="modal-section-label">Extras hinzufügen</div>${extHtml}`;
+  }
+  // note
+  h+=`<div class="item-note-wrap"><label>Anmerkungen zu diesem Gericht</label><textarea rows="3" placeholder="z.B. extra scharf, ohne Soße..." oninput="ms.note=this.value">${note}</textarea></div>`;
+  document.getElementById('modalBody').innerHTML=h;
+}
+
+function setFreeSauce(k){
+  ms.freeSauce=k;
+  document.querySelectorAll('.free-sauce-btn').forEach(b=>{
+    const active = b.textContent.replace('✓ ','') === (EXTRAS[k]?.label||'').replace('Extra ','').replace('Sauce ','').replace('Extra','');
+    b.classList.toggle('selected', active);
+  });
+}
+
+function setFreeDressing(k){
+  ms.freeDressing=k;
+  buildModalBody();
+}
+
+function isFamilie(){
+  return ms.size==='Familie';
+}
+
+function getExtraPrice(key){
+  const ex=EXTRAS[key]; if(!ex) return 0;
+  if(isFamilie()){
+    return ex.cat==='meat' ? 4.00 : 2.00;
+  }
+  // Tasche: Saucen kosten €2,00
+  if(ms.item?.saucePriceOverride && ex.cat==='sauce'){
+    return ms.item.saucePriceOverride;
+  }
+  return ex.price;
+}
+
+function modalSize(s){
+  ms.size=s;
+  document.querySelectorAll('.modal-size-btn').forEach(b=>b.classList.toggle('selected',b.querySelector('.ms-label').textContent===s));
+  // Rebuild extras section to reflect new prices
+  refreshExtrasDisplay();
+  updateModalTotal();
+}
+
+function refreshExtrasDisplay(){
+  const body=document.getElementById('modalBody');
+  const scrollTop=body.scrollTop;
+  const noteVal=ms.note;
+  buildModalBody();
+  ms.note=noteVal;
+  body.scrollTop=scrollTop;
+}
+
+function toggleRemove(ing){
+  ms.removed[ing]=!ms.removed[ing];
+  document.querySelectorAll('.remove-chip').forEach(c=>{
+    if(c.textContent.replace('✕ ','')===ing||c.textContent===ing) c.classList.toggle('removed',!!ms.removed[ing]);
+  });
+}
+
+function toggleExtra(k){
+  ms.extras[k]=!ms.extras[k];
+  document.querySelectorAll('.extra-row').forEach(r=>{
+    const l=r.querySelector('.extra-label');
+    if(l&&l.textContent===EXTRAS[k]?.label){
+      r.classList.toggle('selected',!!ms.extras[k]);
+      r.querySelector('.extra-check').textContent=ms.extras[k]?'✓':'';
+    }
+  });
+  updateModalTotal();
+}
+
+function updateModalTotal(){
+  const base=ms.item.sizes?(ms.item.sizes[ms.size]||0):(ms.item.price||0);
+  let ext=0;
+  Object.entries(ms.extras).forEach(([k,v])=>{ if(v) ext+=getExtraPrice(k); });
+  document.getElementById('modalTotal').textContent='€'+(base+ext).toFixed(2).replace('.',',');
+  const famTag=isFamilie()?'<span style="color:var(--accent);font-weight:800;font-size:11px;margin-left:6px;">👨‍👩‍👧‍👦 FAMILIEN-PREISE</span>':'';
+  document.getElementById('modalPriceInfo').innerHTML=`Basispreis €${base.toFixed(2)}`+(ext>0?` + €${ext.toFixed(2)} Extras`:'')+famTag;
+}
+
+function confirmAdd(){
+  const {item,size,extras,removed,note,editIdx,freeSauce,freeDressing}=ms;
+  const base=item.sizes?(item.sizes[size]||0):(item.price||0);
+  let ext=0;
+  const extArr=[]; Object.entries(extras).forEach(([k,v])=>{if(v&&EXTRAS[k]){ext+=getExtraPrice(k);extArr.push(EXTRAS[k].label);}});
+  const remArr=Object.entries(removed).filter(([,v])=>v).map(([k])=>k);
+  const freeSauceLabel    = freeSauce    && EXTRAS[freeSauce]    ? EXTRAS[freeSauce].label.replace('Extra ','')  : null;
+  const freeDressingLabel = freeDressing && EXTRAS[freeDressing] ? EXTRAS[freeDressing].label : null;
+  const price=base+ext;
+  if(editIdx>=0){
+    cart[editIdx]={...cart[editIdx],size,price,extArr,remArr,note,extrasObj:{...extras},removedObj:{...removed},freeSauce,freeSauceLabel,freeDressing,freeDressingLabel};
+    closeModal(); updateCartUI(); toast('✓ Änderungen gespeichert');
+  } else {
+    addEntry(item,size,price,extArr,remArr,{...extras},{...removed},note,freeSauce,freeSauceLabel,freeDressing,freeDressingLabel);
+    closeModal(); toast('✓ '+item.name+' hinzugefügt');
+  }
+}
+
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); ms=null; }
+function overlayClick(e){ if(e.target===document.getElementById('modalOverlay')) closeModal(); }
+
+// ════════════ CART ════════════
+function addEntry(item,size,price,extArr,remArr,extrasObj,removedObj,note='',freeSauce=null,freeSauceLabel=null,freeDressing=null,freeDressingLabel=null){
+  const canMerge=!extArr.length&&!remArr.length&&!note&&!freeSauce&&!freeDressing;
+  const existing=canMerge&&cart.find(c=>c.itemId===item.id&&c.size===size&&!c.extArr?.length&&!c.remArr?.length&&!c.note&&!c.freeSauce&&!c.freeDressing);
+  if(existing){existing.qty++;} else {cart.push({itemId:item.id,name:item.name,size,price,qty:1,extArr:extArr||[],remArr:remArr||[],note:note||'',extrasObj:extrasObj||{},removedObj:removedObj||{},freeSauce,freeSauceLabel,freeDressing,freeDressingLabel});}
+  updateCartUI();
+  const card=document.getElementById('card-'+item.id);
+  if(card){card.classList.add('in-cart');const b=card.querySelector('.add-btn');if(b){b.classList.add('added');b.textContent='✓ Im Warenkorb';}}
+}
+
+function isInCart(id){return cart.some(c=>c.itemId===id);}
+
+function updateQty(i,d){
+  cart[i].qty+=d;
+  if(cart[i].qty<=0){
+    const id=cart[i].itemId; cart.splice(i,1);
+    if(!cart.some(c=>c.itemId===id)){
+      const card=document.getElementById('card-'+id);
+      if(card){card.classList.remove('in-cart');const b=card.querySelector('.add-btn');if(b){b.classList.remove('added');b.textContent='＋ Hinzufügen';}}
+    }
+  }
+  renderCart(); updateBadge();
+}
+
+function clearCart(){
+  cart.forEach(c=>{const card=document.getElementById('card-'+c.itemId);if(card){card.classList.remove('in-cart');const b=card.querySelector('.add-btn');if(b){b.classList.remove('added');b.textContent='＋ Hinzufügen';}}});
+  cart=[]; updateCartUI();
+}
+
+function updateCartUI(){renderCart();updateBadge();}
+
+function renderCart(){
+  const el=document.getElementById('cartItems');
+  if(!cart.length){
+    el.innerHTML='<div class="cart-empty"><div class="icon">🍕</div><p>Dein Warenkorb ist leer.<br>Wähle ein Gericht aus!</p></div>';
+    document.getElementById('totalPrice').textContent='€0,00'; return;
+  }
+  let h='',total=0;
+  cart.forEach((c,i)=>{
+    const line=c.price*c.qty; total+=line;
+    const meta=[];
+    if(c.size) meta.push(`<span class="m-size">${c.size} · €${c.price.toFixed(2)} je</span>`);
+    if(c.freeDressingLabel) meta.push(`<span class="m-extras">🥗 ${c.freeDressingLabel}</span>`);
+    if(c.freeSauceLabel) meta.push(`<span class="m-extras">🆓 ${c.freeSauceLabel}</span>`);
+    if(c.extArr?.length) meta.push(`<span class="m-extras">＋ ${c.extArr.join(', ')}</span>`);
+    if(c.remArr?.length) meta.push(`<span class="m-removed">✕ Ohne: ${c.remArr.join(', ')}</span>`);
+    if(c.note) meta.push(`<span class="m-note">"${c.note}"</span>`);
+    h+=`<div class="cart-item"><div class="cart-item-top"><div class="cart-item-info"><div class="cart-item-name">${c.name}</div>${meta.length?`<div class="cart-item-meta">${meta.join('<br>')}</div>`:''}</div><div class="cart-item-price">€${line.toFixed(2).replace('.',',')}</div></div><div class="cart-item-actions"><div class="qty-controls"><button class="qty-btn" onclick="updateQty(${i},-1)">−</button><span class="qty-num">${c.qty}</span><button class="qty-btn" onclick="updateQty(${i},1)">+</button></div><button class="edit-cart-btn" onclick="openEditModal(${i})">✏️ Bearbeiten</button></div></div>`;
+  });
+  el.innerHTML=h;
+  document.getElementById('totalPrice').textContent='€'+total.toFixed(2).replace('.',',');
+}
+
+function updateBadge(){
+  const n=cart.reduce((s,c)=>s+c.qty,0);
+  const b=document.getElementById('cartCount'); b.textContent=n; b.classList.add('bump');
+  setTimeout(()=>b.classList.remove('bump'),300);
+}
+
+// ════════════ THEME ════════════
+const THEMES = {
+  dark: { icon:'🌑', label:'Dark' },
+  warm: { icon:'🌿', label:'Warm Beige' },
+  cool: { icon:'🔵', label:'Cool Gray' },
+  soft: { icon:'🍊', label:'Soft Cream' },
+};
+let currentTheme = 'dark';
+
+function setTheme(t) {
+  // remove old class
+  Object.keys(THEMES).forEach(k => document.body.classList.remove('theme-'+k));
+  if(t !== 'dark') document.body.classList.add('theme-'+t);
+  currentTheme = t;
+  // update button icon
+  document.getElementById('themeBtn').textContent = THEMES[t].icon;
+  // update dots
+  Object.keys(THEMES).forEach(k => {
+    document.getElementById('dot-'+k).classList.toggle('active', k === t);
+  });
+  // save
+  try { localStorage.setItem('efem-theme', t); } catch(e){}
+  // close picker
+  document.getElementById('themePicker').classList.remove('open');
+}
+
+function togglePicker() {
+  document.getElementById('themePicker').classList.toggle('open');
+}
+
+// close picker on outside click
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#themeBtn') && !e.target.closest('#themePicker')) {
+    document.getElementById('themePicker').classList.remove('open');
+  }
+});
+
+// restore saved theme
+(function(){
+  try {
+    const saved = localStorage.getItem('efem-theme');
+    if(saved && THEMES[saved]) setTheme(saved);
+  } catch(e){}
+})();
+
+// ════════════ CART OPTIONS TOGGLE ════════════
+let cartOptionsOpen = true;
+function toggleCartOptions(){
+  cartOptionsOpen = !cartOptionsOpen;
+  const body = document.getElementById('cartOptionsBody');
+  const arrow = document.getElementById('cartOptionsArrow');
+  body.classList.toggle('collapsed', !cartOptionsOpen);
+  arrow.classList.toggle('closed', !cartOptionsOpen);
+}
+
+// ════════════ TIMING ════════════
+let timingMode = 'asap';
+
+
+function setTiming(mode){
+  timingMode = mode;
+  document.getElementById('timingAsap').classList.toggle('active', mode==='asap');
+  document.getElementById('timingCustom').classList.toggle('active', mode==='custom');
+  const inp = document.getElementById('timingCustomInput');
+  if(mode==='custom'){
+    inp.style.display='block';
+    inp.focus();
+  } else {
+    inp.style.display='none';
+  }
+}
+
+// ════════════ SUPABASE ════════════
+const SB_URL = 'https://hnqutdlsdwtvmchcbcbi.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhucXV0ZGxzZHd0dm1jaGNiY2JpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5NjM5NDIsImV4cCI6MjA4ODUzOTk0Mn0.Wp5u9imw3PgFitGQ6pxJfmbK4DfLfsToA8KJfHtC2L4';
+
+async function saveOrderToSupabase(orderData) {
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/orders`, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': `Bearer ${SB_KEY}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify(orderData)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    return data[0];
+  } catch(err) {
+    console.error('Supabase error:', err);
+    return null;
+  }
+}
+
+// ════════════ WHATSAPP ════════════
+async function sendWhatsApp(e){
+  e.preventDefault();
+  if(!cart.length){toast('⚠️ Warenkorb ist leer!');return;}
+  const addr=document.getElementById('addressInput').value.trim();
+  const note=document.getElementById('noteInput').value.trim();
+  // timing
+  let timingText = '⚡ So schnell wie möglich';
+  if(timingMode==='custom'){
+    const customVal = document.getElementById('timingCustomInput').value.trim();
+    if(!customVal){toast('⚠️ Bitte eine Uhrzeit eingeben!');return;}
+    timingText = `🕐 Gewünschte Zeit: ${customVal}`;
+  }
+
+  let total=0;
+  cart.forEach(c=>{ total += c.price * c.qty; });
+
+  // ── Save to Supabase ──
+  const orderItems = cart.map(c => ({
+    id:    c.id,
+    name:  c.name,
+    size:  c.size  || null,
+    qty:   c.qty,
+    price: c.price,
+    line:  +(c.price * c.qty).toFixed(2),
+    sauce:    c.freeSauceLabel    || null,
+    dressing: c.freeDressingLabel || null,
+    extras:   c.extArr || [],
+    removed:  c.remArr || [],
+    note:  c.note  || null
+  }));
+
+  const saved = await saveOrderToSupabase({
+    address:    addr    || null,
+    timing:     timingText,
+    note:       note    || null,
+    items:      orderItems,
+    total:      +total.toFixed(2),
+    order_type: addr ? 'delivery' : 'pickup'
+  });
+  if(saved) toast('✅ Bestellung gespeichert');
+
+  // ── Build WhatsApp message ──
+  let msg='🍕 *BESTELLUNG – Efem Pizzeria & Grill*\n━━━━━━━━━━━━━━━━━━━━\n\n';
+
+  cart.forEach((c,i)=>{
+    const line=c.price*c.qty;
+    msg+=`*${c.name}*`;
+    if(c.size) msg+=` (${c.size})`;
+    msg+=`\n   x${c.qty}  →  €${line.toFixed(2)}\n`;
+    if(c.freeDressingLabel) msg+=`   🥗 Dressing: ${c.freeDressingLabel}\n`;
+    if(c.freeSauceLabel) msg+=`   🆓 Sauce: ${c.freeSauceLabel}\n`;
+    if(c.extArr?.length) msg+=`   ➕ ${c.extArr.join(', ')}\n`;
+    if(c.remArr?.length) msg+=`   ❌ Ohne: ${c.remArr.join(', ')}\n`;
+    if(c.note) msg+=`   📝 "${c.note}"\n`;
+    msg+='\n';
+  });
+  msg+=`━━━━━━━━━━━━━━━━━━━━\n💰 *GESAMT: €${total.toFixed(2)}*\n\n`;
+  msg+=`⏱️ *${timingText}*\n`;
+  if(addr) msg+=`📍 *Lieferadresse:* ${addr}\n`;
+  if(note) msg+=`📝 *Anmerkung:* ${note}\n`;
+  msg+='\nWir prüfen Ihre Bestellung und bestätigen sie in Kürze! 🙏';
+  const waUrl = 'https://wa.me/491625985995?text='+encodeURIComponent(msg);
+  // على الموبايل window.open يُحجب داخل async — نستخدم location.href
+  if(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){
+    window.location.href = waUrl;
+  } else {
+    window.open(waUrl, '_blank');
+  }
+}
+
+// ════════════ HELPERS ════════════
+function findItem(id){for(const cat of Object.values(menu)){const f=cat.items.find(i=>i.id===id);if(f)return f;}}
+function openCart(){document.getElementById('cartPanel').classList.add('open');document.getElementById('cartOverlay').classList.add('open');}
+function closeCart(){document.getElementById('cartPanel').classList.remove('open');document.getElementById('cartOverlay').classList.remove('open');}
+function filterCat(cat,btn){document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');document.getElementById('searchInput').value='';renderMenu(cat,'');}
+function filterSearch(v){document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));document.querySelector('.cat-tab').classList.add('active');renderMenu('all',v);}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
+
+renderMenu();
+
+// ════════════ HIDE NAV ON SCROLL (mobile) ════════════
+(function(){
+  let lastY=0, ticking=false;
+  const nav=document.querySelector('.cat-nav');
+  window.addEventListener('scroll',()=>{
+    if(window.innerWidth>600) return;
+    if(!ticking){
+      requestAnimationFrame(()=>{
+        const y=window.scrollY;
+        if(y>lastY+8) nav.classList.add('nav-hidden');
+        else if(y<lastY-8) nav.classList.remove('nav-hidden');
+        lastY=y; ticking=false;
+      });
+      ticking=true;
+    }
+  },{passive:true});
+})();
+</script>
+</body>
+</html>
