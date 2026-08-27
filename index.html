@@ -626,6 +626,35 @@ const PARTY_TYPES=[
   {id:'pp_aslan',name:'Pizza Aslan',desc:'Tomatensauce, Hähnchen, BBQ-Sauce, Hollandaise, Zwiebeln, Käse, Oregano'},
 ];
 
+// Familie-Preise für Party Pizza (Basis = Familie + 20€)
+const PARTY_FAMILIE_PRICES={
+  'pp_kebap': 22.00,   // Kebap Pizza Familie
+  'pp_haehn': 22.00,   // Hähnchen Pizza Familie
+  'pp_mix':   23.00,   // Pizza Mix Familie
+  'pp_chef':  24.00,   // Pizza Chef Familie
+  'pp_mamma': 24.00,   // Pizza Mammamia Familie
+  'pp_phant': 22.00,   // Pizza Phantasia Familie
+  'pp_brazil':23.00,   // Pizza Brazil Familie
+  'pp_sucuk': 22.00,   // Pizza Sucuk Familie
+  'pp_sal':   20.00,   // Pizza Salami Familie
+  'pp_sch':   20.00,   // Pizza Schinken Familie
+  'pp_tonno': 22.00,   // Pizza Tonno Familie
+  'pp_roma':  21.00,   // Pizza Roma Familie
+  'pp_haw':   19.00,   // Pizza Hawaii Familie
+  'pp_royal': 22.00,   // Pizza Royal Familie
+  'pp_bbq':   24.00,   // Pizza BBQ-Kebap Familie
+  'pp_marg':  16.00,   // Pizza Margherita Familie
+  'pp_fungi': 19.00,   // Pizza Funghi Familie
+  'pp_veg':   22.00,   // Pizza Vegetaria Familie
+  'pp_diab':  22.00,   // Pizza Diabolo Familie
+  'pp_king':  25.00,   // Pizza King Familie
+  'pp_cheddar':24.00,  // Cheddar Dream Familie
+  'pp_sweet': 24.00,   // Sweet Chili Chicken Familie
+  'pp_nl':    24.00,   // Pizza NL Familie
+  'pp_aslan': 24.00,   // Pizza Aslan Familie
+};
+const PARTY_SURCHARGE=20.00; // +20€ über Familien-Preis
+
 const PARTY_COLORS=['#e8001d','#e67e22','#2980b9'];
 const PARTY_LABELS=['1. Teil','2. Teil','3. Teil'];
 
@@ -988,8 +1017,23 @@ function togglePartyExtra(sliceIdx,key){
   updatePartySummary();
 }
 
+function getPartyBasePrice(){
+  // Find highest Familien-Preis among selected sections, then +20€
+  let maxFamilie=0;
+  for(let i=0;i<partyState.sections;i++){
+    const typeId=partyState.selections[i];
+    if(typeId){
+      const fPrice=PARTY_FAMILIE_PRICES[typeId]||22.00;
+      if(fPrice>maxFamilie) maxFamilie=fPrice;
+    }
+  }
+  // If nothing selected yet, use minimum default
+  if(maxFamilie===0) maxFamilie=16.00;
+  return maxFamilie+PARTY_SURCHARGE;
+}
+
 function calcPartyPrice(){
-  let total=PARTY_PRICE;
+  let total=getPartyBasePrice();
   for(let i=0;i<partyState.sections;i++){
     const exts=partyState.partySectionExtras[i]||{};
     Object.entries(exts).forEach(([k,v])=>{ if(v&&PARTY_EXTRAS[k]) total+=PARTY_EXTRAS[k].price; });
@@ -1006,17 +1050,35 @@ function calcPartyExtrasTotal(){
   return ext;
 }
 
+function getPartyPriceBreakdown(){
+  // Returns {maxFamilie, base, extras, total}
+  let maxFamilie=0, maxTypeName='';
+  for(let i=0;i<partyState.sections;i++){
+    const typeId=partyState.selections[i];
+    if(typeId){
+      const fPrice=PARTY_FAMILIE_PRICES[typeId]||22.00;
+      if(fPrice>maxFamilie){
+        maxFamilie=fPrice;
+        const t=PARTY_TYPES.find(x=>x.id===typeId);
+        maxTypeName=t?t.name:'';
+      }
+    }
+  }
+  if(maxFamilie===0) maxFamilie=16.00;
+  const base=maxFamilie+PARTY_SURCHARGE;
+  const extras=calcPartyExtrasTotal();
+  return {maxFamilie, base, extras, total:base+extras, maxTypeName};
+}
+
 function updatePartySummary(){
   const sumBox=document.getElementById('partySummaryBox');
   const addBtn=document.getElementById('partyAddBtn');
   const priceEl=document.getElementById('partyTotalPrice');
   const active=[];
   for(let i=0;i<partyState.sections;i++){if(partyState.selections[i]) active.push(i);}
-  const price=calcPartyPrice();
-  const extTotal=calcPartyExtrasTotal();
+  const bd=getPartyPriceBreakdown();
   if(priceEl){
-    let priceHtml='€'+price.toFixed(2).replace('.',',');
-    if(extTotal>0) priceHtml+=`<span style="font-size:14px;font-weight:700;color:var(--muted);"> (Basis €${PARTY_PRICE.toFixed(2)} + €${extTotal.toFixed(2)} Extras)</span>`;
+    let priceHtml='€'+bd.total.toFixed(2).replace('.',',');
     priceEl.innerHTML=priceHtml;
   }
   if(addBtn) addBtn.disabled=(active.length!==partyState.sections);
@@ -1049,12 +1111,14 @@ function addPartyToCart(){
   }
   const note=document.getElementById('partyNoteInput')?.value||'';
   const price=calcPartyPrice();
+  const bd=getPartyPriceBreakdown();
   cart.push({
     itemId:'party_pizza',
     name:`🎉 Party Pizza 60×40 (${partyState.sections} Teil${partyState.sections>1?'e':''})`,
     isParty:true,
     slices,
     price,
+    priceBreakdown:{maxFamilie:bd.maxFamilie,extras:bd.extras},
     qty:1,
     note,
     extArr:[],remArr:[],extrasObj:{},removedObj:{},freeSauce:null,freeSauceLabel:null,freeDressing:null,freeDressingLabel:null
@@ -1101,7 +1165,7 @@ function buildPartyCard(){
   wrap.innerHTML=`
     <div class="party-pizza-top">
       <div class="party-pizza-title">🍕 Party Pizza 60×40 <span class="party-badge">PARTY</span></div>
-      <div class="party-size-info">📐 60 × 40 cm · ab €${PARTY_PRICE.toFixed(2)}</div>
+      <div class="party-size-info">📐 60 × 40 cm</div>
     </div>
     <div class="party-pizza-body">
       <div class="party-section-lbl">Wie viele Teile?</div>
@@ -1118,8 +1182,8 @@ function buildPartyCard(){
       <div class="party-bottom">
         <div class="party-price-wrap">
           <div class="party-price-lbl">GESAMT</div>
-          <div class="party-price" id="partyTotalPrice">€${PARTY_PRICE.toFixed(2).replace('.',',')}</div>
-        <div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;">Basispreis €${PARTY_PRICE.toFixed(2)} · Fleisch +€6 · Rest +€3</div>
+          <div class="party-price" id="partyTotalPrice">ab €${(16+PARTY_SURCHARGE).toFixed(2).replace('.',',')}</div>
+
         </div>
         <button class="party-add-btn" id="partyAddBtn" onclick="addPartyToCart()" disabled>
           <i class="ti ti-shopping-cart-plus" aria-hidden="true"></i> In den Warenkorb
@@ -1366,6 +1430,12 @@ async function sendWhatsApp(e){
         if(s.removed&&s.removed.length) msg+=`      ❌ Ohne: ${s.removed.join(', ')}\n`;
         if(s.note) msg+=`      📝 "${s.note}"\n`;
       });
+      // Price breakdown
+      if(c.priceBreakdown){
+        msg+=`   💶 Familien-Pizza: €${c.priceBreakdown.maxFamilie.toFixed(2)} + €${PARTY_SURCHARGE.toFixed(2)} Aufschlag`;
+        if(c.priceBreakdown.extras>0) msg+=` + €${c.priceBreakdown.extras.toFixed(2)} Extras`;
+        msg+=`\n`;
+      }
       msg+=`   x${c.qty}  →  €${line.toFixed(2)}\n`;
     } else {
       msg+=`*${c.name}*`;
